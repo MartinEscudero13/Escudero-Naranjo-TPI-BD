@@ -1,0 +1,11 @@
+-- =====================================================================
+-- Exportación de la instantánea (ejecutar con psql desde food-store/movil/)
+--
+--     psql -d foodstore_tp8 -f ..\servidor\exportar_snapshot.sql
+--
+-- \copy es un comando de psql (no SQL): escribe el archivo en la máquina
+-- cliente, que es lo que necesita la tablet. La vista incluye todos los
+-- productos, incluso los eliminados, para que el semáforo pueda
+-- distinguir "no existe" de "dado de baja".
+-- =====================================================================
+\copy (SELECT * FROM v_snapshot_movil ORDER BY producto_id) TO 'servidor_snapshot.csv' CSV HEADER

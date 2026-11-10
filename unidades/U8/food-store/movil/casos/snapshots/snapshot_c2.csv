@@ -1,0 +1,11 @@
+producto_id,nombre,precio_centavos,stock,disponible,eliminado,fecha_copia
+1,Muzzarella,320000,25,t,f,2026-11-09
+2,Fugazzeta,390000,15,t,f,2026-11-09
+3,Napolitana,360000,10,t,f,2026-11-09
+4,Carne,70000,100,t,f,2026-11-09
+5,Jamón y queso,65000,80,t,f,2026-11-09
+6,Humita,65000,0,f,f,2026-11-09
+7,Coca-Cola 1.5L,180000,40,t,f,2026-11-09
+8,Agua sin gas,90000,60,t,f,2026-11-09
+9,Flan casero,120000,20,t,f,2026-11-09
+10,Promo vieja,100000,0,f,t,2026-11-09

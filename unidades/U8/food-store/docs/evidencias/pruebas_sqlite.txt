@@ -1,0 +1,37 @@
+=== pruebas_sqlite.sql === 
+            prueba               borradores  items  solicitudes
+-------------------------------  ----------  -----  -----------
+1) borrador completo confirmado           1      2            1
+       momento         borradores  items  solicitudes
+---------------------  ----------  -----  -----------
+2) antes del ROLLBACK           1      2            1
+               momento                 borradores  items  solicitudes
+-------------------------------------  ----------  -----  -----------
+2) dentro de la transacción (visible)           2      3            2
+                      momento                        borradores  items  solicitudes
+---------------------------------------------------  ----------  -----  -----------
+2) después del ROLLBACK (volvió al estado anterior)           1      2            1
+              prueba
+----------------------------------
+3) C1: catálogo disponible offline
+id      nombre      precio_centavos  stock_visto
+--  --------------  ---------------  -----------
+ 8  Agua sin gas              90000           60
+ 4  Carne                     70000          100
+ 7  Coca-Cola 1.5L           180000           40
+ 9  Flan casero              120000           20
+ 2  Fugazzeta                350000           15
+ 5  Jamón y queso             65000           80
+ 1  Muzzarella               320000           25
+ 3  Napolitana               360000           10
+                   prueba                     items
+--------------------------------------------  -----
+4) C7: ítems antes de los intentos inválidos      0
+Error near line 94: CHECK constraint failed: cantidad > 0
+Error near line 99: FOREIGN KEY constraint failed
+                          prueba                             items
+-----------------------------------------------------------  -----
+4) C7: ítems después de los intentos inválidos (debe ser 0)      0
+        prueba           borrador_c7  items_c7
+-----------------------  -----------  --------
+4) C7: integridad final            1         0

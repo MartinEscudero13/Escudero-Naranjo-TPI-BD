@@ -1,0 +1,193 @@
+
+==============================================================================
+0. Preparación del PostgreSQL de PRUEBAS
+==============================================================================
+Se recreó foodstore_tp8 desde cero con schema.sql, data.sql, objects.sql y
+v_snapshot_movil.sql. Se exportó snapshot_inicial.csv con
+COPY (SELECT * FROM v_snapshot_movil ORDER BY producto_id) TO ... CSV HEADER.
+No se usaron datos de producción.
+
+==============================================================================
+1. Base SQLite de casos (copia de trabajo)
+==============================================================================
+        paso           filas  fecha_copia
+---------------------  -----  -----------
+instantánea importada     10  2026-11-09
+       paso         filas_cache  filas_eliminadas  filas_disponibles
+------------------  -----------  ----------------  -----------------
+catálogo recargado           10                 1                  8
+
+==============================================================================
+2. PostgreSQL antes de los casos
+==============================================================================
+pedidos,detalles,stock_total,total_vigente,ultimo_pedido_id
+
+5,9,350,33300.00,5
+
+==============================================================================
+C5_sin_cambios.sql
+==============================================================================
+Preparación: borrador sin cambios
+    caso      estado_esperado
+------------  ---------------
+C5 preparado  PENDIENTE
+
+==============================================================================
+semaforo.sql
+==============================================================================
+Esperado: SIMULADO_APROBADO
+              indicador                cantidad
+-------------------------------------  --------
+solicitudes evaluadas en esta corrida         1
+           solicitud_uuid                           id_local                     estado                                    motivo                                  evaluado_en
+------------------------------------  ------------------------------------  -----------------  --------------------------------------------------------------  -------------------
+c5000000-0000-4000-8000-0000000000a5  c5000000-0000-4000-8000-000000000005  SIMULADO_APROBADO  VERDE: productos, stock y precios coinciden con la instantánea  2026-11-09 23:05:58
+
+==============================================================================
+C3_stock_insuficiente.sql
+==============================================================================
+Preparación: stock 10, cantidad 11
+    caso             detalle
+------------  ----------------------
+C3 preparado  stock 10 / cantidad 11
+
+==============================================================================
+semaforo.sql
+==============================================================================
+Esperado: RECHAZADO
+              indicador                cantidad
+-------------------------------------  --------
+solicitudes evaluadas en esta corrida         1
+           solicitud_uuid                           id_local                     estado                                    motivo                                  evaluado_en
+------------------------------------  ------------------------------------  -----------------  --------------------------------------------------------------  -------------------
+c3000000-0000-4000-8000-0000000000a3  c3000000-0000-4000-8000-000000000003  RECHAZADO          ROJO: stock insuficiente: pide 11, hay 10                       2026-11-09 23:05:58
+c5000000-0000-4000-8000-0000000000a5  c5000000-0000-4000-8000-000000000005  SIMULADO_APROBADO  VERDE: productos, stock y precios coinciden con la instantánea  2026-11-09 23:05:58
+
+==============================================================================
+C2_borrador.sql
+==============================================================================
+Preparación: precio visto 350000
+    caso      precio_visto
+------------  ------------
+C2 preparado        350000
+
+==============================================================================
+C2. Servidor sube el precio (PostgreSQL)
+==============================================================================
+UPDATE producto SET precio = 3900.00 WHERE id = 2;
+id,nombre,precio,stock,disponible,eliminado
+
+2,Fugazzeta,3900.00,15,t,f
+
+==============================================================================
+semaforo.sql
+==============================================================================
+Esperado: CONFLICTO
+              indicador                cantidad
+-------------------------------------  --------
+solicitudes evaluadas en esta corrida         1
+           solicitud_uuid                           id_local                     estado                                    motivo                                  evaluado_en
+------------------------------------  ------------------------------------  -----------------  --------------------------------------------------------------  -------------------
+c2a00000-0000-4000-8000-00000000002a  c2000000-0000-4000-8000-000000000002  CONFLICTO          AMARILLO: precio cambió de 350000 a 390000                      2026-11-09 23:05:58
+c3000000-0000-4000-8000-0000000000a3  c3000000-0000-4000-8000-000000000003  RECHAZADO          ROJO: stock insuficiente: pide 11, hay 10                       2026-11-09 23:05:58
+c5000000-0000-4000-8000-0000000000a5  c5000000-0000-4000-8000-000000000005  SIMULADO_APROBADO  VERDE: productos, stock y precios coinciden con la instantánea  2026-11-09 23:05:58
+
+==============================================================================
+C2_aceptar_precio.sql
+==============================================================================
+Cliente acepta 390000 y envía solicitud nueva
+                      caso                         precio_aceptado
+-------------------------------------------------  ---------------
+C2 aceptado: precio actualizado y nueva solicitud           390000
+
+==============================================================================
+semaforo.sql
+==============================================================================
+Esperado: SIMULADO_APROBADO
+              indicador                cantidad
+-------------------------------------  --------
+solicitudes evaluadas en esta corrida         1
+           solicitud_uuid                           id_local                     estado                                    motivo                                  evaluado_en
+------------------------------------  ------------------------------------  -----------------  --------------------------------------------------------------  -------------------
+c2a00000-0000-4000-8000-00000000002a  c2000000-0000-4000-8000-000000000002  CONFLICTO          AMARILLO: precio cambió de 350000 a 390000                      2026-11-09 23:05:58
+c2b00000-0000-4000-8000-00000000002b  c2000000-0000-4000-8000-000000000002  SIMULADO_APROBADO  VERDE: productos, stock y precios coinciden con la instantánea  2026-11-09 23:05:58
+c3000000-0000-4000-8000-0000000000a3  c3000000-0000-4000-8000-000000000003  RECHAZADO          ROJO: stock insuficiente: pide 11, hay 10                       2026-11-09 23:05:58
+c5000000-0000-4000-8000-0000000000a5  c5000000-0000-4000-8000-000000000005  SIMULADO_APROBADO  VERDE: productos, stock y precios coinciden con la instantánea  2026-11-09 23:05:58
+
+==============================================================================
+C4_borrador.sql
+==============================================================================
+Preparación: producto 5 antes de la baja
+    caso                detalle
+------------  ---------------------------
+C4 preparado  producto 5 antes de la baja
+
+==============================================================================
+C4. Servidor da de baja lógica el producto 5 (PostgreSQL)
+==============================================================================
+UPDATE producto SET eliminado = TRUE, disponible = FALSE WHERE id = 5;
+id,nombre,precio,stock,disponible,eliminado
+
+5,Jamón y queso,650.00,80,f,t
+
+==============================================================================
+semaforo.sql
+==============================================================================
+Esperado: RECHAZADO
+              indicador                cantidad
+-------------------------------------  --------
+solicitudes evaluadas en esta corrida         1
+           solicitud_uuid                           id_local                     estado                                    motivo                                  evaluado_en
+------------------------------------  ------------------------------------  -----------------  --------------------------------------------------------------  -------------------
+c2a00000-0000-4000-8000-00000000002a  c2000000-0000-4000-8000-000000000002  CONFLICTO          AMARILLO: precio cambió de 350000 a 390000                      2026-11-09 23:05:58
+c2b00000-0000-4000-8000-00000000002b  c2000000-0000-4000-8000-000000000002  SIMULADO_APROBADO  VERDE: productos, stock y precios coinciden con la instantánea  2026-11-09 23:05:58
+c3000000-0000-4000-8000-0000000000a3  c3000000-0000-4000-8000-000000000003  RECHAZADO          ROJO: stock insuficiente: pide 11, hay 10                       2026-11-09 23:05:58
+c4000000-0000-4000-8000-0000000000a4  c4000000-0000-4000-8000-000000000004  RECHAZADO          ROJO: producto dado de baja                                     2026-11-09 23:05:59
+c5000000-0000-4000-8000-0000000000a5  c5000000-0000-4000-8000-000000000005  SIMULADO_APROBADO  VERDE: productos, stock y precios coinciden con la instantánea  2026-11-09 23:05:58
+
+==============================================================================
+C4. Recarga del catálogo: la fila queda, el catálogo disponible ya no la muestra
+==============================================================================
+id     nombre      precio_centavos  stock_visto  disponible  eliminado
+--  -------------  ---------------  -----------  ----------  ---------
+ 5  Jamón y queso            65000           80           0          1
+            consulta               filas
+---------------------------------  -----
+producto 5 en catálogo disponible      0
+
+==============================================================================
+C6_reenvio.sql
+==============================================================================
+Esperado: UNIQUE constraint failed: cola_sync.solicitud_uuid
+                          caso                            filas
+--------------------------------------------------------  -----
+C6: la solicitud duplicada sigue existiendo una sola vez      1
+[stderr]
+Error near line 10: UNIQUE constraint failed: cola_sync.solicitud_uuid
+
+==============================================================================
+C6. La simulación repetida no reevalúa
+==============================================================================
+           solicitud_uuid                  estado            evaluado_en
+------------------------------------  -----------------  -------------------
+c5000000-0000-4000-8000-0000000000a5  SIMULADO_APROBADO  2026-11-09 23:05:58
+              indicador                cantidad
+-------------------------------------  --------
+solicitudes evaluadas en esta corrida         0
+           solicitud_uuid                           id_local                     estado                                    motivo                                  evaluado_en
+------------------------------------  ------------------------------------  -----------------  --------------------------------------------------------------  -------------------
+c2a00000-0000-4000-8000-00000000002a  c2000000-0000-4000-8000-000000000002  CONFLICTO          AMARILLO: precio cambió de 350000 a 390000                      2026-11-09 23:05:58
+c2b00000-0000-4000-8000-00000000002b  c2000000-0000-4000-8000-000000000002  SIMULADO_APROBADO  VERDE: productos, stock y precios coinciden con la instantánea  2026-11-09 23:05:58
+c3000000-0000-4000-8000-0000000000a3  c3000000-0000-4000-8000-000000000003  RECHAZADO          ROJO: stock insuficiente: pide 11, hay 10                       2026-11-09 23:05:58
+c4000000-0000-4000-8000-0000000000a4  c4000000-0000-4000-8000-000000000004  RECHAZADO          ROJO: producto dado de baja                                     2026-11-09 23:05:59
+c5000000-0000-4000-8000-0000000000a5  c5000000-0000-4000-8000-000000000005  SIMULADO_APROBADO  VERDE: productos, stock y precios coinciden con la instantánea  2026-11-09 23:05:58
+           solicitud_uuid                  estado            evaluado_en
+------------------------------------  -----------------  -------------------
+c5000000-0000-4000-8000-0000000000a5  SIMULADO_APROBADO  2026-11-09 23:05:58
+
+==============================================================================
+3. PostgreSQL después de todos los casos
+==============================================================================
+pedidos,detalles,stock_total,total_vigente,ultimo_pedido_id
+
+5,9,350,33300.00,5
