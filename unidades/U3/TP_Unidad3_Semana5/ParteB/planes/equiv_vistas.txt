@@ -1,0 +1,33 @@
+ id | nombre | precio | stock | disponible | id | nombre 
+----+--------+--------+-------+------------+----+--------
+(0 filas)
+
+ id | nombre | precio | stock | disponible | categoria_id | categoria 
+----+--------+--------+-------+------------+--------------+-----------
+(0 filas)
+
+ id | usuario_id | ?column? | fecha | estado | forma_pago | total 
+----+------------+----------+-------+--------+------------+-------
+(0 filas)
+
+ id | usuario_id | usuario | fecha | estado | forma_pago | total 
+----+------------+---------+-------+--------+------------+-------
+(0 filas)
+
+ id | pedido_id | id | nombre | cantidad | precio_unitario | subtotal 
+----+-----------+----+--------+----------+-----------------+----------
+(0 filas)
+
+ id | pedido_id | producto_id | producto | cantidad | precio_unitario | subtotal 
+----+-----------+-------------+----------+----------+-----------------+----------
+(0 filas)
+
+ column_name 
+-------------
+(0 filas)
+
+  v1   |   v2   |   v3   
+-------+--------+--------
+ 50009 | 200007 | 400011
+(1 fila)
+

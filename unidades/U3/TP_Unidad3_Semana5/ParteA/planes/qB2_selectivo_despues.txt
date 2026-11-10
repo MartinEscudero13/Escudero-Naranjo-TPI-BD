@@ -1,0 +1,12 @@
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using ix_detalle_producto_vig on detalle_pedido  (cost=0.42..8.56 rows=8 width=47) (actual time=0.033..0.035 rows=9.00 loops=1)
+   Index Cond: (producto_id = 5)
+   Index Searches: 1
+   Buffers: shared hit=7
+ Planning:
+   Buffers: shared hit=122
+ Planning Time: 3.859 ms
+ Execution Time: 0.126 ms
+(8 filas)
+

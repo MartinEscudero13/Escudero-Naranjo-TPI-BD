@@ -1,0 +1,16 @@
+                                                                 QUERY PLAN                                                                  
+---------------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.00..7319.02 rows=3036 width=18) (actual time=2.795..42.392 rows=2932.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=3932
+   ->  Parallel Seq Scan on pedido  (cost=0.00..6015.42 rows=1265 width=18) (actual time=0.831..7.237 rows=977.33 loops=3)
+         Filter: ((NOT eliminado) AND (estado = 'CONFIRMADO'::estado_pedido) AND (fecha <= CURRENT_DATE) AND (fecha >= (CURRENT_DATE - 30)))
+         Rows Removed by Filter: 65692
+         Buffers: shared hit=3932
+ Planning:
+   Buffers: shared hit=90
+ Planning Time: 2.097 ms
+ Execution Time: 42.533 ms
+(12 filas)
+

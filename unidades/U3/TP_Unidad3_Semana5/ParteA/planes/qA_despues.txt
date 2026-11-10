@@ -1,0 +1,16 @@
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on pedido  (cost=128.93..4055.36 rows=3018 width=18) (actual time=0.384..4.232 rows=2932.00 loops=1)
+   Recheck Cond: ((fecha >= (CURRENT_DATE - 30)) AND (fecha <= CURRENT_DATE) AND (estado = 'CONFIRMADO'::estado_pedido) AND (NOT eliminado))
+   Heap Blocks: exact=1561
+   Buffers: shared hit=1582
+   ->  Bitmap Index Scan on ix_pedido_fecha_estado_vig  (cost=0.00..128.17 rows=3018 width=0) (actual time=0.247..0.247 rows=2932.00 loops=1)
+         Index Cond: ((fecha >= (CURRENT_DATE - 30)) AND (fecha <= CURRENT_DATE) AND (estado = 'CONFIRMADO'::estado_pedido))
+         Index Searches: 1
+         Buffers: shared hit=21
+ Planning:
+   Buffers: shared hit=139
+ Planning Time: 3.665 ms
+ Execution Time: 4.342 ms
+(12 filas)
+

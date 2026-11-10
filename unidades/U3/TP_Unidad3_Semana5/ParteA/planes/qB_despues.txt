@@ -1,0 +1,59 @@
+                                                                                      QUERY PLAN                                                                                      
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Incremental Sort  (cost=46655.08..63638.26 rows=40150 width=218) (actual time=302.563..313.353 rows=52.00 loops=1)
+   Sort Key: (date_trunc('month'::text, (ped.fecha)::timestamp with time zone)), (sum(dp.subtotal)) DESC
+   Presorted Key: (date_trunc('month'::text, (ped.fecha)::timestamp with time zone))
+   Full-sort Groups: 2  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB
+   Buffers: shared hit=8560 read=2131, temp read=1650 written=1656
+   ->  Finalize GroupAggregate  (cost=46609.83..61767.73 rows=40150 width=218) (actual time=281.417..313.299 rows=52.00 loops=1)
+         Group Key: (date_trunc('month'::text, (ped.fecha)::timestamp with time zone)), c.nombre
+         Buffers: shared hit=8557 read=2131, temp read=1650 written=1656
+         ->  Gather Merge  (cost=46609.83..60101.51 rows=96360 width=218) (actual time=280.832..313.177 rows=156.00 loops=1)
+               Workers Planned: 2
+               Workers Launched: 2
+               Buffers: shared hit=8557 read=2131, temp read=1650 written=1656
+               ->  Partial GroupAggregate  (cost=45609.80..47979.15 rows=40150 width=218) (actual time=222.601..252.746 rows=52.00 loops=3)
+                     Group Key: (date_trunc('month'::text, (ped.fecha)::timestamp with time zone)), c.nombre
+                     Buffers: shared hit=8557 read=2131, temp read=1650 written=1656
+                     ->  Sort  (cost=45609.80..46026.48 rows=166672 width=191) (actual time=222.086..236.755 rows=133337.00 loops=3)
+                           Sort Key: (date_trunc('month'::text, (ped.fecha)::timestamp with time zone)), c.nombre
+                           Sort Method: external merge  Disk: 4544kB
+                           Buffers: shared hit=8557 read=2131, temp read=1650 written=1656
+                           Worker 0:  Sort Method: external merge  Disk: 4144kB
+                           Worker 1:  Sort Method: external merge  Disk: 4512kB
+                           ->  Hash Join  (cost=7806.78..15771.30 rows=166672 width=191) (actual time=34.773..157.734 rows=133337.00 loops=3)
+                                 Hash Cond: (pr.categoria_id = c.id)
+                                 Buffers: shared hit=8525 read=2131
+                                 ->  Hash Join  (cost=7794.30..14471.09 rows=166672 width=17) (actual time=34.229..122.823 rows=133337.00 loops=3)
+                                       Hash Cond: (dp.producto_id = pr.id)
+                                       Buffers: shared hit=8522 read=2131
+                                       ->  Parallel Hash Join  (cost=5807.08..12046.32 rows=166672 width=17) (actual time=20.019..87.764 rows=133337.00 loops=3)
+                                             Hash Cond: (dp.pedido_id = ped.id)
+                                             Buffers: shared hit=5936 read=2131
+                                             ->  Parallel Seq Scan on detalle_pedido dp  (cost=0.00..5801.72 rows=166672 width=21) (actual time=0.710..17.345 rows=133337.00 loops=3)
+                                                   Filter: (NOT eliminado)
+                                                   Rows Removed by Filter: 0
+                                                   Buffers: shared hit=2004 read=2131
+                                             ->  Parallel Hash  (cost=4765.37..4765.37 rows=83337 width=12) (actual time=18.987..18.988 rows=66669.00 loops=3)
+                                                   Buckets: 262144  Batches: 1  Memory Usage: 11456kB
+                                                   Buffers: shared hit=3932
+                                                   ->  Parallel Seq Scan on pedido ped  (cost=0.00..4765.37 rows=83337 width=12) (actual time=0.014..8.391 rows=66669.00 loops=3)
+                                                         Filter: (NOT eliminado)
+                                                         Rows Removed by Filter: 0
+                                                         Buffers: shared hit=3932
+                                       ->  Hash  (cost=1362.10..1362.10 rows=50010 width=16) (actual time=14.104..14.104 rows=50010.00 loops=3)
+                                             Buckets: 65536  Batches: 1  Memory Usage: 2857kB
+                                             Buffers: shared hit=2586
+                                             ->  Seq Scan on producto pr  (cost=0.00..1362.10 rows=50010 width=16) (actual time=0.380..7.285 rows=50010.00 loops=3)
+                                                   Buffers: shared hit=2586
+                                 ->  Hash  (cost=11.10..11.10 rows=110 width=186) (actual time=0.526..0.527 rows=5.00 loops=3)
+                                       Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                       Buffers: shared hit=3
+                                       ->  Seq Scan on categoria c  (cost=0.00..11.10 rows=110 width=186) (actual time=0.514..0.515 rows=5.00 loops=3)
+                                             Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=549
+ Planning Time: 11.187 ms
+ Execution Time: 322.528 ms
+(55 filas)
+

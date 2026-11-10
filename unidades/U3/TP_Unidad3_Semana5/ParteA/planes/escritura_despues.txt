@@ -1,0 +1,23 @@
+                                                    QUERY PLAN                                                    
+------------------------------------------------------------------------------------------------------------------
+ Insert on detalle_pedido  (cost=0.00..19.05 rows=0 width=0) (actual rows=0.00 loops=1)
+   Buffers: shared hit=7734 read=4 dirtied=41 written=10
+   ->  Subquery Scan on "*SELECT*"  (cost=0.00..19.05 rows=500 width=58) (actual rows=500.00 loops=1)
+         Buffers: shared hit=520 dirtied=1
+         ->  Limit  (cost=0.00..16.55 rows=500 width=30) (actual rows=500.00 loops=1)
+               Buffers: shared hit=10
+               ->  Seq Scan on producto pr  (cost=0.00..1608.63 rows=48604 width=30) (actual rows=500.00 loops=1)
+                     Filter: ((NOT eliminado) AND disponible AND (stock > 5))
+                     Rows Removed by Filter: 16
+                     Buffers: shared hit=10
+ Planning:
+   Buffers: shared hit=108
+ Planning Time: 3.433 ms
+ Trigger for constraint detalle_pedido_pedido_id_fkey: calls=500
+ Trigger for constraint detalle_pedido_producto_id_fkey: calls=500
+ Trigger trg_subtotal: calls=500
+ Trigger trg_total_ins: calls=1
+ Trigger trg_validar_stock_detalle: calls=500
+ Execution Time: 35.599 ms
+(19 filas)
+

@@ -1,0 +1,14 @@
+                                                   QUERY PLAN                                                    
+-----------------------------------------------------------------------------------------------------------------
+ Sort  (cost=3.00..3.13 rows=52 width=222) (actual rows=52.00 loops=1)
+   Sort Key: mes, facturado DESC
+   Sort Method: quicksort  Memory: 27kB
+   Buffers: shared hit=7
+   ->  Seq Scan on mv_facturacion_categoria_mes  (cost=0.00..1.52 rows=52 width=222) (actual rows=52.00 loops=1)
+         Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=101
+ Planning Time: 2.000 ms
+ Execution Time: 0.106 ms
+(10 filas)
+

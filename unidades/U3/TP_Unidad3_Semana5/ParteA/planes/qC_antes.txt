@@ -1,0 +1,27 @@
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=51.73..51.76 rows=10 width=58) (actual time=0.145..0.146 rows=12.00 loops=1)
+   Sort Key: ped.id
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=24
+   ->  Nested Loop  (cost=4.79..51.56 rows=10 width=58) (actual time=0.073..0.121 rows=12.00 loops=1)
+         Buffers: shared hit=21
+         ->  Index Scan using usuario_pkey on usuario u  (cost=0.29..8.30 rows=1 width=27) (actual time=0.023..0.023 rows=1.00 loops=1)
+               Index Cond: (id = 42)
+               Index Searches: 1
+               Buffers: shared hit=6
+         ->  Bitmap Heap Scan on pedido ped  (cost=4.50..43.11 rows=10 width=34) (actual time=0.044..0.089 rows=12.00 loops=1)
+               Recheck Cond: (usuario_id = 42)
+               Filter: (NOT eliminado)
+               Heap Blocks: exact=12
+               Buffers: shared hit=15
+               ->  Bitmap Index Scan on ix_pedido_usuario_id  (cost=0.00..4.50 rows=10 width=0) (actual time=0.017..0.017 rows=12.00 loops=1)
+                     Index Cond: (usuario_id = 42)
+                     Index Searches: 1
+                     Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=186
+ Planning Time: 4.894 ms
+ Execution Time: 0.227 ms
+(23 filas)
+
