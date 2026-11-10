@@ -1,0 +1,55 @@
+﻿Respuesta IA (OpenCode, modo Ask) — TP Semana 4, Parte 2.
+Prompt: "Explicá en lenguaje natural, nodo por nodo, el siguiente plan de
+EXPLAIN ANALYZE de PostgreSQL. No tenés ningún otro contexto: solo el texto
+del plan." Plan de entrada: unidades/U2/semana4/planes/q4_b_antes.txt (QB, 3 joins).
+Generada en esta sesión como motor primario del TP; se contrasta en
+informe_semana4.docx §2.
+
+Lectura nodo por nodo (de adentro hacia afuera):
+
+Nodo 1 — Parallel Seq Scan on detalle_pedido dp (el más interno).
+cost=0.00..5790.72: arrancar es gratis; terminar de leer cuesta 5790.
+actual 1.896..17.922 ms, rows=133337 por loop × 3 loops ≈ 400k filas.
+Filter NOT eliminado, Rows Removed 0: la tabla no tiene eliminados entre
+los masivos. Buffers hit=1 read=4123: casi todo vino de lectura al SO
+(primera ejecución, caché frío).
+
+Nodo 2 — Parallel Seq Scan on pedido ped + Parallel Hash.
+Mismo patrón: lee 66669 filas por loop × 3 ≈ 200k, filtro NOT eliminado,
+1 fila removida (el pedido 5 dado de baja en data.sql). La rama Hash
+construye una tabla hash de 262144 buckets / 11488 kB en memoria con
+ped.id como clave; Batches: 1 significa que entró entera sin partir a disco.
+
+Nodo 3 — Parallel Hash Join (dp.pedido_id = ped.id).
+Por cada fila de detalle (externa) busca su pedido en la hash (interna).
+actual 59..124 ms: es el join más pesado porque mueve 133k filas por loop.
+Como ambas entradas son Seq Scan completos, el optimizador elige Hash Join:
+eficiente para grandes volúmenes sin índice selectivo.
+
+Nodo 4 — Seq Scan on producto pr (50010 filas) + Hash (2857 kB).
+Nodo 5 — Hash Join (dp.producto_id = pr.id). Segundo join, misma lógica:
+detalle como externa, hash de producto como interna. 73..160 ms.
+
+Nodo 6 — Seq Scan on categoria c (5 filas, 110 width por el texto largo)
++ Hash (9 kB). Tabla diminuta.
+Nodo 7 — Hash Join (pr.categoria_id = c.id). Tercer join, 74..197 ms
+acumulando a los hijos.
+
+Nodo 8 — Sort external merge Disk 3256kB + Partial GroupAggregate por
+worker + Gather Merge + Finalize GroupAggregate. El Sort no entra en
+work_mem y derrama a disco (temp read/written 1650); ese spill es el
+cuello real junto con los Hash Join. Solo 52 grupos finales
+(4 categorías × ~13 meses).
+
+Nodo 9 — Incremental Sort raíz (presorted por mes). 335..346 ms.
+Planning 6.246 ms vs Execution 353.702 ms: el costo estimado
+(cost=46644..63627) son unidades abstractas del planificador, no
+milisegundos; el tiempo real es Execution Time. El grueso está en
+ejecución (joins + sort en disco), no en planificación.
+
+Resumen del flujo:
+detalle+pedido → Hash Join → +producto → Hash Join → +categoria →
+Hash Join → Sort en disco → agregación → 52 filas (353.7 ms).
+Si la consulta agregara toda la tabla, un índice no evita el Seq Scan;
+para mejorar habría que atacar el Sort (más work_mem o agregación
+pre-reducida), no los joins.

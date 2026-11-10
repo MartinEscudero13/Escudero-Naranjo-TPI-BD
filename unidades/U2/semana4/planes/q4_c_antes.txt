@@ -1,0 +1,49 @@
+﻿QC — Analítica C literal de queries.sql (ranking de usuarios por gasto).
+Base: copia_trabajo con carga masiva. Medido por el equipo en psql.
+ANTES de crear índices q4.
+
+EXPLAIN (ANALYZE, BUFFERS, TIMING)
+SELECT u.id, u.nombre || ' ' || u.apellido AS usuario,
+       SUM(ped.total) AS gasto,
+       RANK() OVER (ORDER BY SUM(ped.total) DESC) AS puesto
+FROM   pedido ped
+JOIN   usuario u ON u.id = ped.usuario_id
+WHERE  ped.eliminado = FALSE
+GROUP  BY u.id, u.nombre, u.apellido
+ORDER  BY puesto;
+
+                                                                     QUERY PLAN
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=11793.87..11843.88 rows=20005 width=99) (actual time=173.464..174.228 rows=20003.00 loops=1)
+   Sort Key: (rank() OVER w1)
+   Sort Method: quicksort  Memory: 2487kB
+   Buffers: shared hit=4263, temp read=4 written=26
+   ->  WindowAgg  (cost=9914.61..10364.70 rows=20005 width=99) (actual time=157.395..169.522 rows=20003.00 loops=1)
+         Window: w1 AS (ORDER BY (sum(ped.total)) ROWS UNBOUNDED PRECEDING)
+         Storage: Memory  Maximum Storage: 17kB
+         Buffers: shared hit=4260, temp read=4 written=26
+         ->  Sort  (cost=9914.59..9964.60 rows=20005 width=59) (actual time=157.353..159.110 rows=20003.00 loops=1)
+               Sort Key: (sum(ped.total)) DESC
+               Sort Method: quicksort  Memory: 1862kB
+               Buffers: shared hit=4260, temp read=4 written=26
+               ->  HashAggregate  (cost=8235.36..8485.43 rows=20005 width=59) (actual time=143.031..151.065 rows=20003.00 loops=1)
+                     Group Key: u.id
+                     Batches: 5  Memory Usage: 8241kB  Disk Usage: 200kB
+                     Buffers: shared hit=4260, temp read=4 written=26
+                     ->  Hash Join  (cost=778.11..7235.32 rows=200008 width=33) (actual time=4.065..77.835 rows=200007.00 loops=1)
+                           Hash Cond: (ped.usuario_id = u.id)
+                           Buffers: shared hit=4260
+                           ->  Seq Scan on pedido ped  (cost=0.00..5932.08 rows=200008 width=14) (actual time=0.016..24.234 rows=200007.00 loops=1)
+                                 Filter: (NOT eliminado)
+                                 Rows Removed by Filter: 1
+                                 Buffers: shared hit=3932
+                           ->  Hash  (cost=528.05..528.05 rows=20005 width=27) (actual time=4.003..4.004 rows=20005.00 loops=1)
+                                 Buckets: 32768  Batches: 1  Memory Usage: 1437kB
+                                 Buffers: shared hit=328
+                                 ->  Seq Scan on usuario u  (cost=0.00..528.05 rows=20005 width=27) (actual time=0.008..1.668 rows=20005.00 loops=1)
+                                       Buffers: shared hit=328
+ Planning:
+   Buffers: shared hit=23 read=5
+ Planning Time: 7.052 ms
+ Execution Time: 183.549 ms
+(32 filas)

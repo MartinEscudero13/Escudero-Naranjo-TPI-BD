@@ -1,0 +1,28 @@
+                                                                        QUERY PLAN                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=1623.77..1637.50 rows=5494 width=216) (actual time=12.273..12.785 rows=5464.00 loops=1)
+   Sort Key: p.precio DESC
+   Sort Method: quicksort  Memory: 577kB
+   Buffers: shared hit=881
+   ->  Nested Loop  (cost=139.32..1282.49 rows=5494 width=216) (actual time=0.679..9.130 rows=5464.00 loops=1)
+         Buffers: shared hit=878
+         ->  Index Scan using categoria_pkey on categoria c  (cost=0.14..8.16 rows=1 width=186) (actual time=0.031..0.034 rows=1.00 loops=1)
+               Index Cond: (id = 2)
+               Index Searches: 1
+               Buffers: shared hit=5
+         ->  Bitmap Heap Scan on producto p  (cost=139.18..1219.39 rows=5494 width=46) (actual time=0.645..8.286 rows=5464.00 loops=1)
+               Recheck Cond: (categoria_id = 2)
+               Filter: ((NOT eliminado) AND (precio >= '1000'::numeric) AND (precio <= '3000'::numeric))
+               Rows Removed by Filter: 7039
+               Heap Blocks: exact=862
+               Buffers: shared hit=873
+               ->  Bitmap Index Scan on ix_producto_categoria_id  (cost=0.00..137.81 rows=12469 width=0) (actual time=0.501..0.501 rows=12503.00 loops=1)
+                     Index Cond: (categoria_id = 2)
+                     Index Searches: 1
+                     Buffers: shared hit=11
+ Planning:
+   Buffers: shared hit=220
+ Planning Time: 8.651 ms
+ Execution Time: 13.221 ms
+(24 filas)
+

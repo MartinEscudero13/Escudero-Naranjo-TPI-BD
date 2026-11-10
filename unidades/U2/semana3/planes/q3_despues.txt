@@ -1,0 +1,30 @@
+                                                                     QUERY PLAN                                                                      
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=14492.27..14492.29 rows=5 width=37) (actual time=295.075..295.082 rows=5.00 loops=1)
+   Buffers: shared hit=4989
+   ->  Sort  (cost=14492.27..14617.30 rows=50010 width=37) (actual time=295.073..295.078 rows=5.00 loops=1)
+         Sort Key: (sum(dp.cantidad)) DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=4989
+         ->  HashAggregate  (cost=13161.53..13661.63 rows=50010 width=37) (actual time=276.663..287.627 rows=50009.00 loops=1)
+               Group Key: pr.id
+               Batches: 1  Memory Usage: 4377kB
+               Buffers: shared hit=4986
+               ->  Hash Join  (cost=1987.22..11161.47 rows=400012 width=33) (actual time=23.775..194.842 rows=400011.00 loops=1)
+                     Hash Cond: (dp.producto_id = pr.id)
+                     Buffers: shared hit=4986
+                     ->  Seq Scan on detalle_pedido dp  (cost=0.00..8124.12 rows=400012 width=12) (actual time=0.071..73.687 rows=400011.00 loops=1)
+                           Filter: (NOT eliminado)
+                           Rows Removed by Filter: 1
+                           Buffers: shared hit=4124
+                     ->  Hash  (cost=1362.10..1362.10 rows=50010 width=29) (actual time=23.417..23.419 rows=50010.00 loops=1)
+                           Buckets: 65536  Batches: 1  Memory Usage: 3529kB
+                           Buffers: shared hit=862
+                           ->  Seq Scan on producto pr  (cost=0.00..1362.10 rows=50010 width=29) (actual time=0.032..10.507 rows=50010.00 loops=1)
+                                 Buffers: shared hit=862
+ Planning:
+   Buffers: shared hit=238 read=1
+ Planning Time: 11.731 ms
+ Execution Time: 296.487 ms
+(26 filas)
+

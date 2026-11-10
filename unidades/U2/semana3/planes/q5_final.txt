@@ -1,0 +1,20 @@
+                                                                   QUERY PLAN                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=1454.90..1468.56 rows=5464 width=38) (actual time=9.973..10.261 rows=5572.00 loops=1)
+   Sort Key: precio DESC
+   Sort Method: quicksort  Memory: 497kB
+   Buffers: shared hit=868 read=24
+   ->  Bitmap Heap Scan on producto  (cost=158.08..1115.70 rows=5464 width=38) (actual time=1.480..7.006 rows=5572.00 loops=1)
+         Recheck Cond: ((categoria_id = 1) AND (precio >= '1000'::numeric) AND (precio <= '3000'::numeric) AND disponible AND (NOT eliminado))
+         Heap Blocks: exact=862
+         Buffers: shared hit=865 read=24
+         ->  Bitmap Index Scan on ix_prod_cat_precio_vig  (cost=0.00..156.72 rows=5464 width=0) (actual time=1.304..1.304 rows=5572.00 loops=1)
+               Index Cond: ((categoria_id = 1) AND (precio >= '1000'::numeric) AND (precio <= '3000'::numeric))
+               Index Searches: 1
+               Buffers: shared hit=3 read=24
+ Planning:
+   Buffers: shared hit=194
+ Planning Time: 5.978 ms
+ Execution Time: 11.009 ms
+(16 filas)
+

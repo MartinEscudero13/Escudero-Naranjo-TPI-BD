@@ -1,0 +1,59 @@
+Lectura nodo por nodo del plan
+El plan tiene tres nodos apilados. PostgreSQL los ejecuta de adentro hacia afuera, así que el orden real de ejecución es el inverso al de la sangría.
+
+Nodo 1 — Bitmap Index Scan on ix_prod_cat_precio_vig (el más interno)
+
+(cost=0.00..156.75 rows=5467 width=0)
+(actual time=1.953..1.953 rows=5572.00 loops=1)
+Buffers: shared hit=3 read=24
+Es el punto de partida. PostgreSQL recorre el índice compuesto ix_prod_cat_precio_vig buscando filas que cumplan las tres condiciones: categoria_id = 1, precio BETWEEN 1000 AND 3000. El índice es parcial (incluye solo filas con disponible = TRUE y eliminado = FALSE), así que esas dos condiciones se satisfacen implícitamente por la estructura del índice.
+
+El resultado no son las filas en sí, sino un mapa de bits de páginas (heap blocks) donde viven esas filas. Eso es lo que entrega al nodo padre.
+
+cost=0.00..156.75: arrancar es gratuito; el costo estimado de terminar el escaneo es 156.75 unidades.
+rows=5467 vs actual 5572: el planificador subestimó levemente la cantidad de filas (diferencia de ~2%, muy aceptable).
+width=0: un bitmap scan no devuelve columnas, solo TIDs (punteros a páginas), de ahí el ancho cero.
+Buffers: hit=3 read=24: leyó 24 páginas de disco (el índice no estaba cacheado del todo) y solo 3 estaban en el buffer pool. Esos 24 reads son la parte más cara de este nodo.
+time=1.953..1.953: el "inicio" y el "fin" son iguales porque el bitmap se construye de una sola vez, no en streaming.
+Nodo 2 — Bitmap Heap Scan on producto (el intermediario)
+
+(cost=158.12..1115.79 rows=5467 width=38)
+(actual time=2.077..4.165 rows=5572.00 loops=1)
+Recheck Cond: (...)
+Heap Blocks: exact=862
+Buffers: shared hit=865 read=24
+Recibe el bitmap del nodo anterior y lo usa para ir directo a las 862 páginas del heap (la tabla física) donde viven las filas candidatas, en lugar de leerlas secuencialmente. Luego re-verifica las condiciones completas —incluyendo disponible y eliminado— porque un bitmap de baja resolución puede marcar páginas enteras que contienen alguna fila válida, pero no todas las filas de esa página lo son.
+
+cost=158.12: arranca con el costo que ya pagó el hijo (156.75) más overhead mínimo de setup.
+cost..1115.79: costo estimado de materializar las 5.467 filas completas desde el heap.
+Heap Blocks: exact=862: las 862 páginas estaban en el bitmap a resolución "exacta" (fila a fila), lo que significa que no hubo falsos positivos y el Recheck descartó cero filas.
+Buffers: hit=865 read=24: las 862 páginas del heap + 3 del índice se buscaron en caché; 862 ya estaban en el buffer pool (hit), 24 requirieron I/O (los mismos del nodo anterior).
+time=2.077..4.165: el nodo empezó a emitir filas a los 2 ms (después de construir el bitmap) y terminó a los 4.165 ms.
+Nodo 3 — Sort (la raíz)
+
+(cost=1455.20..1468.87 rows=5467 width=38)
+(actual time=6.874..7.168 rows=5572.00 loops=1)
+Sort Key: precio DESC
+Sort Method: quicksort  Memory: 497kB
+Buffers: shared hit=865 read=24
+Recibe las 5.572 filas del heap scan y las ordena por precio DESC completamente en memoria usando quicksort.
+
+cost=1455.20: ese salto grande respecto al nodo anterior (de 1115 a 1455) es el costo de materializar todo el resultado antes de poder ordenar, más el costo del sort en sí.
+Sort Method: quicksort Memory: 497kB: todo entró en work_mem; no hubo spill a disco (si hubiera, diría external merge Disk).
+time=6.874..7.168: el sort no emite nada hasta tener todas las filas (por eso el tiempo de inicio es alto, 6.874 ms). Una vez que termina de ordenar, escupir las filas ya ordenadas toma solo 0.294 ms adicionales.
+Buffers: los mismos 865 hit + 24 read del nodo hijo; el sort no lee nada nuevo.
+Planning vs Execution
+Métrica	Valor
+Planning Time	4.213 ms
+Execution Time	7.528 ms
+Total real	~11.7 ms
+Planning Time (4.213 ms): el tiempo que tardó el planificador en armar este plan (leer estadísticas, evaluar estrategias alternativas, etc.). Es relativamente alto, probablemente porque el caché de catálogo estaba frío (shared hit=94 read=1 en la sección Planning).
+Execution Time (7.528 ms): tiempo de ejecución puro. El grueso lo consume el sort (6.874 ms de espera + 0.294 ms de salida), no el acceso a datos en sí.
+Resumen del flujo
+
+ix_prod_cat_precio_vig  →  bitmap de páginas
+        ↓
+Bitmap Heap Scan        →  5.572 filas completas  (4.165 ms)
+        ↓
+Sort por precio DESC    →  resultado ordenado      (7.168 ms)
+El cuello de botella real no es la I/O (solo 24 páginas de disco) sino el sort, que acumula todo antes de devolver la primera fila. Si la consulta paginara con LIMIT pequeño, un índice con precio DESC incluido permitiría un Index Scan en lugar del sort, y el tiempo bajaría drásticamente.
