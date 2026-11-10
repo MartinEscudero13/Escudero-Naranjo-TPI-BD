@@ -1,0 +1,396 @@
+=== ROLES (salida literal de psql) ===
+                                Listado de roles
+   Nombre de rol   |                         Atributos                          
+-------------------+------------------------------------------------------------
+ admin_datos       | 
+ app_web           | 
+ auditor_ext       | 
+ postgres          | Superusuario, Crear rol, Crear BD, Replicación, Ignora RLS
+ rol_app_escritura | No puede conectarse
+ rol_app_lectura   | No puede conectarse
+ rol_auditor       | No puede conectarse
+ rol_reportes      | No puede conectarse
+ rol_soporte       | No puede conectarse
+ tinch             | 
+
+
+=== ROLES DEL TP (atributos) ===
+      rolname      | rolsuper | rolcanlogin | rolcreatedb | rolcreaterole | rolreplication 
+-------------------+----------+-------------+-------------+---------------+----------------
+ admin_datos       | f        | t           | f           | f             | f
+ app_web           | f        | t           | f           | f             | f
+ auditor_ext       | f        | t           | f           | f             | f
+ rol_app_escritura | f        | f           | f           | f             | f
+ rol_app_lectura   | f        | f           | f           | f             | f
+ rol_auditor       | f        | f           | f           | f             | f
+ rol_reportes      | f        | f           | f           | f             | f
+ rol_soporte       | f        | f           | f           | f             | f
+(8 filas)
+
+
+=== MEMBRESIAS (pg_auth_members) ===
+        rol        |   miembro   | admin_option 
+-------------------+-------------+--------------
+ rol_app_escritura | app_web     | f
+ rol_app_lectura   | app_web     | f
+ rol_auditor       | auditor_ext | f
+(3 filas)
+
+
+=== OWNER Y ACL DEL ESQUEMA public ===
+ nspname |       owner       |                                                                                                                                                                nspacl                                                                                                                                                                 
+---------+-------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ public  | pg_database_owner | {pg_database_owner=UC/pg_database_owner,=U/pg_database_owner,rol_app_lectura=U/pg_database_owner,rol_app_escritura=U/pg_database_owner,rol_soporte=U/pg_database_owner,rol_reportes=U/pg_database_owner,rol_auditor=U/pg_database_owner,app_web=U/pg_database_owner,admin_datos=UC/pg_database_owner,auditor_ext=U/pg_database_owner}
+(1 fila)
+
+
+=== ACL DE LA BASE foodstore_u5 ===
+   datname    |                                                                                                         datacl                                                                                                         
+--------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ foodstore_u5 | {postgres=CTc/postgres,rol_app_lectura=c/postgres,rol_app_escritura=c/postgres,rol_soporte=c/postgres,rol_reportes=c/postgres,rol_auditor=c/postgres,app_web=c/postgres,admin_datos=c/postgres,auditor_ext=c/postgres}
+(1 fila)
+
+
+=== FUNCIONES Y PROCEDIMIENTOS DEL TP (SECURITY DEFINER / search_path / ACL) ===
+           proname            | prokind | security_definer |  owner   |            search_path             |                                    proacl                                     
+------------------------------+---------+------------------+----------+------------------------------------+-------------------------------------------------------------------------------
+ fn_autenticar                | f       | t                | postgres | {"search_path=pg_catalog, public"} | {postgres=X/postgres,rol_app_lectura=X/postgres,rol_app_escritura=X/postgres}
+ fn_recalcular_total          | f       | t                | postgres | {"search_path=pg_catalog, public"} | {postgres=X/postgres}
+ fn_resetear_password         | f       | t                | postgres | {"search_path=pg_catalog, public"} | {postgres=X/postgres,admin_datos=X/postgres}
+ fn_set_subtotal              | f       | f                | postgres |                                    | 
+ fn_validar_stock_detalle     | f       | f                | postgres |                                    | 
+ fn_validar_transicion_estado | f       | f                | postgres |                                    | 
+ sp_crear_pedido              | p       | f                | postgres |                                    | {postgres=X/postgres,rol_app_escritura=X/postgres,admin_datos=X/postgres}
+(7 filas)
+
+
+=== DEFAULT PRIVILEGES (tablas/secuencias futuras) ===
+    owner    | nspname | defaclobjtype |                                                                        defaclacl                                                                         
+-------------+---------+---------------+----------------------------------------------------------------------------------------------------------------------------------------------------------
+ admin_datos | public  | S             | {rol_app_escritura=rU/admin_datos,admin_datos=rU/admin_datos}
+ admin_datos | public  | r             | {rol_app_lectura=r/admin_datos,rol_app_escritura=r/admin_datos,rol_soporte=r/admin_datos,rol_reportes=r/admin_datos,rol_auditor=r/admin_datos}
+ postgres    | public  | S             | {rol_app_escritura=rU/postgres,admin_datos=rU/postgres}
+ postgres    | public  | r             | {rol_app_lectura=r/postgres,rol_app_escritura=r/postgres,rol_soporte=r/postgres,rol_reportes=r/postgres,rol_auditor=r/postgres,admin_datos=arw/postgres}
+(4 filas)
+
+
+=== GRANTS POR TABLA (todos los roles del TP) ===
+      grantee      |      table_name       | privilege_type 
+-------------------+-----------------------+----------------
+ admin_datos       | categoria             | INSERT
+ admin_datos       | categoria             | SELECT
+ admin_datos       | categoria             | UPDATE
+ admin_datos       | detalle_pedido        | INSERT
+ admin_datos       | detalle_pedido        | SELECT
+ admin_datos       | detalle_pedido        | UPDATE
+ admin_datos       | pedido                | INSERT
+ admin_datos       | pedido                | SELECT
+ admin_datos       | pedido                | UPDATE
+ admin_datos       | producto              | INSERT
+ admin_datos       | producto              | SELECT
+ admin_datos       | producto              | UPDATE
+ admin_datos       | usuario               | INSERT
+ admin_datos       | usuario               | SELECT
+ admin_datos       | usuario               | UPDATE
+ admin_datos       | v_categorias_vigentes | SELECT
+ admin_datos       | v_pedido_detalle      | SELECT
+ admin_datos       | v_pedidos_resumen     | SELECT
+ admin_datos       | v_productos_vigentes  | SELECT
+ rol_app_escritura | categoria             | SELECT
+ rol_app_escritura | detalle_pedido        | INSERT
+ rol_app_escritura | detalle_pedido        | SELECT
+ rol_app_escritura | pedido                | INSERT
+ rol_app_escritura | pedido                | SELECT
+ rol_app_escritura | producto              | SELECT
+ rol_app_lectura   | categoria             | SELECT
+ rol_app_lectura   | detalle_pedido        | SELECT
+ rol_app_lectura   | pedido                | SELECT
+ rol_app_lectura   | producto              | SELECT
+ rol_app_lectura   | v_categorias_vigentes | SELECT
+ rol_app_lectura   | v_pedido_detalle      | SELECT
+ rol_app_lectura   | v_pedidos_resumen     | SELECT
+ rol_app_lectura   | v_productos_vigentes  | SELECT
+ rol_auditor       | categoria             | SELECT
+ rol_auditor       | detalle_pedido        | SELECT
+ rol_auditor       | pedido                | SELECT
+ rol_auditor       | producto              | SELECT
+ rol_auditor       | v_categorias_vigentes | SELECT
+ rol_auditor       | v_pedido_detalle      | SELECT
+ rol_auditor       | v_pedidos_resumen     | SELECT
+ rol_auditor       | v_productos_vigentes  | SELECT
+ rol_reportes      | categoria             | SELECT
+ rol_reportes      | detalle_pedido        | SELECT
+ rol_reportes      | pedido                | SELECT
+ rol_reportes      | producto              | SELECT
+ rol_reportes      | v_categorias_vigentes | SELECT
+ rol_reportes      | v_pedido_detalle      | SELECT
+ rol_reportes      | v_pedidos_resumen     | SELECT
+ rol_reportes      | v_productos_vigentes  | SELECT
+ rol_soporte       | categoria             | SELECT
+ rol_soporte       | detalle_pedido        | SELECT
+ rol_soporte       | pedido                | SELECT
+ rol_soporte       | producto              | SELECT
+ rol_soporte       | v_categorias_vigentes | SELECT
+ rol_soporte       | v_pedido_detalle      | SELECT
+ rol_soporte       | v_pedidos_resumen     | SELECT
+ rol_soporte       | v_productos_vigentes  | SELECT
+(57 filas)
+
+
+=== GRANTS POR COLUMNA: usuario ===
+      grantee      | column_name | privilege_type 
+-------------------+-------------+----------------
+ admin_datos       | apellido    | INSERT
+ admin_datos       | apellido    | SELECT
+ admin_datos       | apellido    | UPDATE
+ admin_datos       | celular     | INSERT
+ admin_datos       | celular     | SELECT
+ admin_datos       | celular     | UPDATE
+ admin_datos       | contrasena  | INSERT
+ admin_datos       | contrasena  | SELECT
+ admin_datos       | contrasena  | UPDATE
+ admin_datos       | created_at  | INSERT
+ admin_datos       | created_at  | SELECT
+ admin_datos       | created_at  | UPDATE
+ admin_datos       | eliminado   | INSERT
+ admin_datos       | eliminado   | SELECT
+ admin_datos       | eliminado   | UPDATE
+ admin_datos       | id          | INSERT
+ admin_datos       | id          | SELECT
+ admin_datos       | id          | UPDATE
+ admin_datos       | mail        | INSERT
+ admin_datos       | mail        | SELECT
+ admin_datos       | mail        | UPDATE
+ admin_datos       | nombre      | INSERT
+ admin_datos       | nombre      | SELECT
+ admin_datos       | nombre      | UPDATE
+ admin_datos       | rol         | INSERT
+ admin_datos       | rol         | SELECT
+ admin_datos       | rol         | UPDATE
+ rol_app_escritura | apellido    | SELECT
+ rol_app_escritura | created_at  | SELECT
+ rol_app_escritura | eliminado   | SELECT
+ rol_app_escritura | id          | SELECT
+ rol_app_escritura | mail        | SELECT
+ rol_app_escritura | nombre      | SELECT
+ rol_app_escritura | rol         | SELECT
+ rol_app_lectura   | apellido    | SELECT
+ rol_app_lectura   | created_at  | SELECT
+ rol_app_lectura   | eliminado   | SELECT
+ rol_app_lectura   | id          | SELECT
+ rol_app_lectura   | mail        | SELECT
+ rol_app_lectura   | nombre      | SELECT
+ rol_app_lectura   | rol         | SELECT
+ rol_auditor       | apellido    | SELECT
+ rol_auditor       | created_at  | SELECT
+ rol_auditor       | eliminado   | SELECT
+ rol_auditor       | id          | SELECT
+ rol_auditor       | mail        | SELECT
+ rol_auditor       | nombre      | SELECT
+ rol_auditor       | rol         | SELECT
+ rol_reportes      | apellido    | SELECT
+ rol_reportes      | created_at  | SELECT
+ rol_reportes      | eliminado   | SELECT
+ rol_reportes      | id          | SELECT
+ rol_reportes      | mail        | SELECT
+ rol_reportes      | nombre      | SELECT
+ rol_reportes      | rol         | SELECT
+ rol_soporte       | apellido    | SELECT
+ rol_soporte       | apellido    | UPDATE
+ rol_soporte       | celular     | SELECT
+ rol_soporte       | celular     | UPDATE
+ rol_soporte       | created_at  | SELECT
+ rol_soporte       | eliminado   | SELECT
+ rol_soporte       | eliminado   | UPDATE
+ rol_soporte       | id          | SELECT
+ rol_soporte       | mail        | SELECT
+ rol_soporte       | mail        | UPDATE
+ rol_soporte       | nombre      | SELECT
+ rol_soporte       | nombre      | UPDATE
+ rol_soporte       | rol         | SELECT
+(68 filas)
+
+
+=== GRANTS POR COLUMNA: producto y pedido ===
+      grantee      | table_name | column_name  | privilege_type 
+-------------------+------------+--------------+----------------
+ admin_datos       | pedido     | created_at   | INSERT
+ admin_datos       | pedido     | created_at   | SELECT
+ admin_datos       | pedido     | created_at   | UPDATE
+ admin_datos       | pedido     | eliminado    | UPDATE
+ admin_datos       | pedido     | eliminado    | SELECT
+ admin_datos       | pedido     | eliminado    | INSERT
+ admin_datos       | pedido     | estado       | INSERT
+ admin_datos       | pedido     | estado       | UPDATE
+ admin_datos       | pedido     | estado       | SELECT
+ admin_datos       | pedido     | fecha        | UPDATE
+ admin_datos       | pedido     | fecha        | SELECT
+ admin_datos       | pedido     | fecha        | INSERT
+ admin_datos       | pedido     | forma_pago   | INSERT
+ admin_datos       | pedido     | forma_pago   | SELECT
+ admin_datos       | pedido     | forma_pago   | UPDATE
+ admin_datos       | pedido     | id           | UPDATE
+ admin_datos       | pedido     | id           | SELECT
+ admin_datos       | pedido     | id           | INSERT
+ admin_datos       | pedido     | total        | INSERT
+ admin_datos       | pedido     | total        | SELECT
+ admin_datos       | pedido     | total        | UPDATE
+ admin_datos       | pedido     | usuario_id   | INSERT
+ admin_datos       | pedido     | usuario_id   | SELECT
+ admin_datos       | pedido     | usuario_id   | UPDATE
+ admin_datos       | producto   | categoria_id | UPDATE
+ admin_datos       | producto   | categoria_id | SELECT
+ admin_datos       | producto   | categoria_id | INSERT
+ admin_datos       | producto   | created_at   | INSERT
+ admin_datos       | producto   | created_at   | SELECT
+ admin_datos       | producto   | created_at   | UPDATE
+ admin_datos       | producto   | descripcion  | INSERT
+ admin_datos       | producto   | descripcion  | SELECT
+ admin_datos       | producto   | descripcion  | UPDATE
+ admin_datos       | producto   | disponible   | INSERT
+ admin_datos       | producto   | disponible   | SELECT
+ admin_datos       | producto   | disponible   | UPDATE
+ admin_datos       | producto   | eliminado    | UPDATE
+ admin_datos       | producto   | eliminado    | SELECT
+ admin_datos       | producto   | eliminado    | INSERT
+ admin_datos       | producto   | id           | INSERT
+ admin_datos       | producto   | id           | SELECT
+ admin_datos       | producto   | id           | UPDATE
+ admin_datos       | producto   | imagen       | INSERT
+ admin_datos       | producto   | imagen       | SELECT
+ admin_datos       | producto   | imagen       | UPDATE
+ admin_datos       | producto   | nombre       | INSERT
+ admin_datos       | producto   | nombre       | SELECT
+ admin_datos       | producto   | nombre       | UPDATE
+ admin_datos       | producto   | precio       | UPDATE
+ admin_datos       | producto   | precio       | SELECT
+ admin_datos       | producto   | precio       | INSERT
+ admin_datos       | producto   | stock        | UPDATE
+ admin_datos       | producto   | stock        | SELECT
+ admin_datos       | producto   | stock        | INSERT
+ rol_app_escritura | pedido     | created_at   | INSERT
+ rol_app_escritura | pedido     | created_at   | SELECT
+ rol_app_escritura | pedido     | eliminado    | INSERT
+ rol_app_escritura | pedido     | eliminado    | SELECT
+ rol_app_escritura | pedido     | estado       | UPDATE
+ rol_app_escritura | pedido     | estado       | SELECT
+ rol_app_escritura | pedido     | estado       | INSERT
+ rol_app_escritura | pedido     | fecha        | INSERT
+ rol_app_escritura | pedido     | fecha        | SELECT
+ rol_app_escritura | pedido     | forma_pago   | SELECT
+ rol_app_escritura | pedido     | forma_pago   | INSERT
+ rol_app_escritura | pedido     | id           | INSERT
+ rol_app_escritura | pedido     | id           | SELECT
+ rol_app_escritura | pedido     | total        | SELECT
+ rol_app_escritura | pedido     | total        | INSERT
+ rol_app_escritura | pedido     | usuario_id   | SELECT
+ rol_app_escritura | pedido     | usuario_id   | INSERT
+ rol_app_escritura | producto   | categoria_id | SELECT
+ rol_app_escritura | producto   | created_at   | SELECT
+ rol_app_escritura | producto   | descripcion  | SELECT
+ rol_app_escritura | producto   | disponible   | SELECT
+ rol_app_escritura | producto   | eliminado    | SELECT
+ rol_app_escritura | producto   | id           | SELECT
+ rol_app_escritura | producto   | imagen       | SELECT
+ rol_app_escritura | producto   | nombre       | SELECT
+ rol_app_escritura | producto   | precio       | SELECT
+ rol_app_escritura | producto   | stock        | UPDATE
+ rol_app_escritura | producto   | stock        | SELECT
+ rol_app_lectura   | pedido     | created_at   | SELECT
+ rol_app_lectura   | pedido     | eliminado    | SELECT
+ rol_app_lectura   | pedido     | estado       | SELECT
+ rol_app_lectura   | pedido     | fecha        | SELECT
+ rol_app_lectura   | pedido     | forma_pago   | SELECT
+ rol_app_lectura   | pedido     | id           | SELECT
+ rol_app_lectura   | pedido     | total        | SELECT
+ rol_app_lectura   | pedido     | usuario_id   | SELECT
+ rol_app_lectura   | producto   | categoria_id | SELECT
+ rol_app_lectura   | producto   | created_at   | SELECT
+ rol_app_lectura   | producto   | descripcion  | SELECT
+ rol_app_lectura   | producto   | disponible   | SELECT
+ rol_app_lectura   | producto   | eliminado    | SELECT
+ rol_app_lectura   | producto   | id           | SELECT
+ rol_app_lectura   | producto   | imagen       | SELECT
+ rol_app_lectura   | producto   | nombre       | SELECT
+ rol_app_lectura   | producto   | precio       | SELECT
+ rol_app_lectura   | producto   | stock        | SELECT
+ rol_auditor       | pedido     | created_at   | SELECT
+ rol_auditor       | pedido     | eliminado    | SELECT
+ rol_auditor       | pedido     | estado       | SELECT
+ rol_auditor       | pedido     | fecha        | SELECT
+ rol_auditor       | pedido     | forma_pago   | SELECT
+ rol_auditor       | pedido     | id           | SELECT
+ rol_auditor       | pedido     | total        | SELECT
+ rol_auditor       | pedido     | usuario_id   | SELECT
+ rol_auditor       | producto   | categoria_id | SELECT
+ rol_auditor       | producto   | created_at   | SELECT
+ rol_auditor       | producto   | descripcion  | SELECT
+ rol_auditor       | producto   | disponible   | SELECT
+ rol_auditor       | producto   | eliminado    | SELECT
+ rol_auditor       | producto   | id           | SELECT
+ rol_auditor       | producto   | imagen       | SELECT
+ rol_auditor       | producto   | nombre       | SELECT
+ rol_auditor       | producto   | precio       | SELECT
+ rol_auditor       | producto   | stock        | SELECT
+ rol_reportes      | pedido     | created_at   | SELECT
+ rol_reportes      | pedido     | eliminado    | SELECT
+ rol_reportes      | pedido     | estado       | SELECT
+ rol_reportes      | pedido     | fecha        | SELECT
+ rol_reportes      | pedido     | forma_pago   | SELECT
+ rol_reportes      | pedido     | id           | SELECT
+ rol_reportes      | pedido     | total        | SELECT
+ rol_reportes      | pedido     | usuario_id   | SELECT
+ rol_reportes      | producto   | categoria_id | SELECT
+ rol_reportes      | producto   | created_at   | SELECT
+ rol_reportes      | producto   | descripcion  | SELECT
+ rol_reportes      | producto   | disponible   | SELECT
+ rol_reportes      | producto   | eliminado    | SELECT
+ rol_reportes      | producto   | id           | SELECT
+ rol_reportes      | producto   | imagen       | SELECT
+ rol_reportes      | producto   | nombre       | SELECT
+ rol_reportes      | producto   | precio       | SELECT
+ rol_reportes      | producto   | stock        | SELECT
+ rol_soporte       | pedido     | created_at   | SELECT
+ rol_soporte       | pedido     | eliminado    | UPDATE
+ rol_soporte       | pedido     | eliminado    | SELECT
+ rol_soporte       | pedido     | estado       | UPDATE
+ rol_soporte       | pedido     | estado       | SELECT
+ rol_soporte       | pedido     | fecha        | SELECT
+ rol_soporte       | pedido     | forma_pago   | SELECT
+ rol_soporte       | pedido     | id           | SELECT
+ rol_soporte       | pedido     | total        | SELECT
+ rol_soporte       | pedido     | usuario_id   | SELECT
+ rol_soporte       | producto   | categoria_id | UPDATE
+ rol_soporte       | producto   | categoria_id | SELECT
+ rol_soporte       | producto   | created_at   | SELECT
+ rol_soporte       | producto   | descripcion  | SELECT
+ rol_soporte       | producto   | descripcion  | UPDATE
+ rol_soporte       | producto   | disponible   | SELECT
+ rol_soporte       | producto   | disponible   | UPDATE
+ rol_soporte       | producto   | eliminado    | SELECT
+ rol_soporte       | producto   | eliminado    | UPDATE
+ rol_soporte       | producto   | id           | SELECT
+ rol_soporte       | producto   | imagen       | UPDATE
+ rol_soporte       | producto   | imagen       | SELECT
+ rol_soporte       | producto   | nombre       | SELECT
+ rol_soporte       | producto   | nombre       | UPDATE
+ rol_soporte       | producto   | precio       | SELECT
+ rol_soporte       | producto   | precio       | UPDATE
+ rol_soporte       | producto   | stock        | SELECT
+ rol_soporte       | producto   | stock        | UPDATE
+(164 filas)
+
+
+=== MATRIZ EFECTIVA (has_column_privilege / has_table_privilege / has_function_privilege) ===
+       quien       | lee_contrasena | lee_celular | borra_usuario | borra_pedido | ins_pedido | upd_stock | upd_precio | upd_total | upd_rol | exec_sp_crear_pedido | exec_fn_autenticar 
+-------------------+----------------+-------------+---------------+--------------+------------+-----------+------------+-----------+---------+----------------------+--------------------
+ admin_datos       | t              | t           | f             | f            | t          | t         | t          | t         | t       | t                    | f
+ app_web           | f              | f           | f             | f            | t          | t         | f          | f         | f       | t                    | t
+ auditor_ext       | f              | f           | f             | f            | f          | f         | f          | f         | f       | f                    | f
+ rol_app_escritura | f              | f           | f             | f            | t          | t         | f          | f         | f       | t                    | t
+ rol_app_lectura   | f              | f           | f             | f            | f          | f         | f          | f         | f       | f                    | t
+ rol_auditor       | f              | f           | f             | f            | f          | f         | f          | f         | f       | f                    | f
+ rol_reportes      | f              | f           | f             | f            | f          | f         | f          | f         | f       | f                    | f
+ rol_soporte       | f              | t           | f             | f            | f          | t         | t          | f         | f       | f                    | f
+(8 filas)
+

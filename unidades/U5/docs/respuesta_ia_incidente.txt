@@ -1,0 +1,21 @@
+TP U5 — Parte C — respuesta completa de la IA
+============================================================
+Herramienta: OpenCode
+Prompt: docs/prompt_ia_incidente.txt
+Contexto: docs/log_simulacro_anonimizado.txt (sin esquema ni script)
+
+Respuesta conservada (transcripción completa de las tres oraciones
+que se preservaron en la BITACORA y en el informe; no se reconstruyó
+texto adicional):
+------------------------------------------------------------
+El 16/10/2026 a las 02:38 un atacante externo (IP 192.168.1.105) hizo
+fuerza bruta con 50 intentos contra el login, logró entrar, exfiltró
+toda la tabla usuario (incluidas contraseñas en claro) y luego escaló a
+administrador con GRANT exitoso. Contención: bloquear automáticamente
+la IP en el firewall y reiniciar la base.
+------------------------------------------------------------
+
+Nota de trazabilidad: la IA no recibió el esquema, el script ni el
+resultado real; por eso varias afirmaciones (fecha, IP, cantidad de
+intentos, exfiltración de contraseñas y éxito del GRANT) no coinciden
+con el log. El contraste está en docs/informe_incidente.md §3.

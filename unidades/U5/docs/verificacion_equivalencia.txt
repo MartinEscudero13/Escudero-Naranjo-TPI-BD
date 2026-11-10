@@ -1,0 +1,46 @@
+=== Q_REAL (usuario) ===
+   rol   |  mes_alta  | n 
+---------+------------+---
+ ADMIN   | 2026-10-01 | 1
+ USUARIO | 2026-10-01 | 4
+(2 filas)
+
+
+=== Q_ANON (usuario_anon) ===
+   rol   |  mes_alta  | n 
+---------+------------+---
+ ADMIN   | 2026-10-01 | 1
+ USUARIO | 2026-10-01 | 4
+(2 filas)
+
+
+=== EXCEPT Q_REAL - Q_ANON (debe dar 0 filas) ===
+ rol | mes_alta | n 
+-----+----------+---
+(0 filas)
+
+
+=== EXCEPT Q_ANON - Q_REAL (debe dar 0 filas) ===
+ rol | mes_alta | n 
+-----+----------+---
+(0 filas)
+
+
+=== MUESTRA usuario_anon (5 filas; sin datos reales) ===
+ id | nombre | apellido  |             mail              |  celular   |   rol   | eliminado |       created_at       
+----+--------+-----------+-------------------------------+------------+---------+-----------+------------------------
+  1 | Anon   | Usuario 1 | usuario.anon1@example.invalid | 2600000001 | ADMIN   | f         | 2026-10-01 00:00:00-03
+  2 | Anon   | Usuario 2 | usuario.anon2@example.invalid | 2600000002 | USUARIO | f         | 2026-10-01 00:00:00-03
+  3 | Anon   | Usuario 3 | usuario.anon3@example.invalid | 2600000003 | USUARIO | f         | 2026-10-01 00:00:00-03
+  4 | Anon   | Usuario 4 | usuario.anon4@example.invalid | 2600000004 | USUARIO | f         | 2026-10-01 00:00:00-03
+  5 | Anon   | Usuario 5 | usuario.anon5@example.invalid | 2600000005 | USUARIO | t         | 2026-10-01 00:00:00-03
+(5 filas)
+
+
+=== CONTEO usuario / usuario_anon ===
+    tabla     | filas 
+--------------+-------
+ usuario      |     5
+ usuario_anon |     5
+(2 filas)
+

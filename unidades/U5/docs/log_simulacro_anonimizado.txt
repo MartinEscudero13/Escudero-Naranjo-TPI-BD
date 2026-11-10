@@ -1,0 +1,17 @@
+2026-10-19 19:26:37 -03 LOG:  conexión recibida: host=::1 port=63281
+2026-10-19 19:26:37 -03 LOG:  conexión autenticada: identidad=«app_web» método=scram-sha-256 (C:/Program Files/PostgreSQL/18/data/pg_hba.conf:117)
+2026-10-19 19:26:37 -03 LOG:  conexión autorizada: usuario=app_web base_de_datos=foodstore_u5 nombre_de_aplicación=U5_AUDIT_C
+2026-10-19 19:26:37 -03 LOG:  sentencia: SELECT fn_autenticar('usuario.anon001@example.invalid', '***') AS intento1;
+2026-10-19 19:26:37 -03 LOG:  sentencia: SELECT fn_autenticar('usuario.anon001@example.invalid', '***') AS intento2;
+2026-10-19 19:26:37 -03 LOG:  sentencia: SELECT fn_autenticar('usuario.anon001@example.invalid', '***') AS intento3;
+2026-10-19 19:26:37 -03 LOG:  sentencia: SELECT fn_autenticar('usuario.anon001@example.invalid', '***') AS login_ok;
+2026-10-19 19:26:37 -03 LOG:  sentencia: SELECT id, nombre, apellido, mail, rol FROM usuario ORDER BY id;
+2026-10-19 19:26:37 -03 LOG:  desconexión: duración de sesión: 0:00:00.034 usuario=app_web base=foodstore_u5 host=::1 port=63281
+2026-10-19 19:26:37 -03 LOG:  conexión recibida: host=::1 port=63282
+2026-10-19 19:26:37 -03 LOG:  conexión autenticada: identidad=«app_web» método=scram-sha-256 (C:/Program Files/PostgreSQL/18/data/pg_hba.conf:117)
+2026-10-19 19:26:37 -03 LOG:  conexión autorizada: usuario=app_web base_de_datos=foodstore_u5 nombre_de_aplicación=U5_AUDIT_C
+2026-10-19 19:26:37 -03 LOG:  sentencia: GRANT admin_datos TO app_web;
+2026-10-19 19:26:37 -03 ERROR:  se ha denegado el permiso para otorgar el rol «admin_datos»
+2026-10-19 19:26:37 -03 DETALLE:  Sólo los roles con la opción ADMIN en el rol «admin_datos» pueden otorgar este rol.
+2026-10-19 19:26:37 -03 SENTENCIA:  GRANT admin_datos TO app_web;
+2026-10-19 19:26:37 -03 LOG:  desconexión: duración de sesión: 0:00:00.027 usuario=app_web base=foodstore_u5 host=::1 port=63282

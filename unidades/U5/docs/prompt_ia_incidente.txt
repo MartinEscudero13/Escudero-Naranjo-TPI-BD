@@ -1,0 +1,11 @@
+TP U5 — Parte C — prompt enviado a OpenCode
+============================================================
+Herramienta: OpenCode
+Contexto adjunto: docs/log_simulacro_anonimizado.txt
+  (mails/hashes ya anonimizados; no se adjuntó el esquema ni el script)
+
+Prompt exacto:
+------------------------------------------------------------
+Reconstruí qué ocurrió solo con este log y proponé hipótesis de
+contención, sin asumir nada fuera del log.
+------------------------------------------------------------

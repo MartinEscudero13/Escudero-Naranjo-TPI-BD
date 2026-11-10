@@ -1,0 +1,15 @@
+﻿2026-10-19 10:52:30 -03 LOG:  conexión recibida: host=::1 port=62114
+2026-10-19 10:52:30 -03 LOG:  conexión autenticada: identidad=«postgres» método=scram-sha-256 (C:/Program Files/PostgreSQL/18/data/pg_hba.conf:117)
+2026-10-19 10:52:30 -03 LOG:  conexión autorizada: usuario=postgres base_de_datos=foodstore_u5 nombre_de_aplicación=U5_AUDIT_B
+2026-10-19 10:52:30 -03 LOG:  sentencia: INSERT INTO categoria (nombre, descripcion)
+	VALUES ('AuditoriaTest', 'categoria de prueba U5')
+	ON CONFLICT (nombre) DO NOTHING;
+2026-10-19 10:52:30 -03 LOG:  sentencia: UPDATE categoria SET descripcion = 'modificada auditoria U5'
+	WHERE nombre = 'AuditoriaTest';
+2026-10-19 10:52:30 -03 LOG:  desconexión: duración de sesión: 0:00:00.067 usuario=postgres base=foodstore_u5 host=::1 port=62114
+2026-10-19 10:52:30 -03 LOG:  conexión recibida: host=::1 port=62118
+2026-10-19 10:52:30 -03 FATAL:  la autentificación password falló para el usuario «app_web»
+2026-10-19 10:52:30 -03 DETALLE:  La conexión coincidió con el archivo «C:/Program Files/PostgreSQL/18/data/pg_hba.conf» línea 117: «host    all             all             ::1/128                 scram-sha-256»
+2026-10-19 10:52:33 -03 LOG:  conexión recibida: host=::1 port=62143
+2026-10-19 10:52:33 -03 LOG:  conexión autenticada: identidad=«postgres» método=scram-sha-256 (C:/Program Files/PostgreSQL/18/data/pg_hba.conf:117)
+2026-10-19 10:52:33 -03 LOG:  conexión autorizada: usuario=postgres base_de_datos=postgres nombre_de_aplicación=psql
