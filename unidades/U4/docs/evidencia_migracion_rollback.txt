@@ -1,0 +1,119 @@
+﻿# Evidencia U4 - migracion FNBC transaccional y rollback
+Base de prueba: foodstore_u4 (creada desde foodstore)
+PostgreSQL: 18.6
+Fecha: 2026-11-09 20:54:02
+
+===== 00_preparar_legado.sql =====
+BEGIN
+DROP TABLE
+psql:unidades/U4/sql/00_preparar_legado.sql:20: NOTICE:  la tabla «control_lote_almacen» no existe, omitiendo
+psql:unidades/U4/sql/00_preparar_legado.sql:21: NOTICE:  la tabla «lote» no existe, omitiendo
+DROP TABLE
+psql:unidades/U4/sql/00_preparar_legado.sql:22: NOTICE:  la tabla «deposito» no existe, omitiendo
+DROP TABLE
+CREATE TABLE
+CREATE TABLE
+INSERT 0 3
+INSERT 0 2
+INSERT 0 2
+CREATE TABLE
+INSERT 0 3
+COMMIT
+ filas_legado 
+--------------
+            3
+(1 fila)
+
+ lote_id | deposito_id | responsable_control_id 
+---------+-------------+------------------------
+     501 |          30 |                    801
+     502 |          30 |                    801
+     503 |          31 |                    802
+(3 filas)
+
+exit_code=0
+
+===== 01_migrar_fnbc_transaccional.sql =====
+BEGIN
+DO
+psql:unidades/U4/sql/01_migrar_fnbc_transaccional.sql:37: NOTICE:  la tabla «control_lote_almacen_respaldo» no existe, omitiendo
+DROP TABLE
+SELECT 3
+ALTER TABLE
+psql:unidades/U4/sql/01_migrar_fnbc_transaccional.sql:51: NOTICE:  la vista «v_control_lote_almacen» no existe, omitiendo
+DROP VIEW
+psql:unidades/U4/sql/01_migrar_fnbc_transaccional.sql:52: NOTICE:  la tabla «lote_responsable» no existe, omitiendo
+DROP TABLE
+psql:unidades/U4/sql/01_migrar_fnbc_transaccional.sql:53: NOTICE:  la tabla «responsable_deposito» no existe, omitiendo
+DROP TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE VIEW
+INSERT 0 2
+INSERT 0 3
+psql:unidades/U4/sql/01_migrar_fnbc_transaccional.sql:139: NOTICE:  Migración FNBC verificada: 3 filas, doble EXCEPT = 0, DF2 OK
+DO
+COMMIT
+         origen          | filas 
+-------------------------+-------
+ legado                  |     3
+ r1_responsable_deposito |     2
+ r2_lote_responsable     |     3
+ vista                   |     3
+(4 filas)
+
+exit_code=0
+
+===== 02_rollback_fnbc.sql =====
+BEGIN
+DO
+DROP VIEW
+DROP TABLE
+DROP TABLE
+ALTER TABLE
+DO
+psql:unidades/U4/sql/02_rollback_fnbc.sql:55: NOTICE:  Rollback verificado: 3 filas restauradas, diferencias = 0
+COMMIT
+ filas_restauradas 
+-------------------
+                 3
+(1 fila)
+
+ lote_id | deposito_id | responsable_control_id 
+---------+-------------+------------------------
+     501 |          30 |                    801
+     502 |          30 |                    801
+     503 |          31 |                    802
+(3 filas)
+
+exit_code=0
+
+===== 01_migrar_fnbc_transaccional.sql =====
+BEGIN
+DO
+DROP TABLE
+SELECT 3
+ALTER TABLE
+psql:unidades/U4/sql/01_migrar_fnbc_transaccional.sql:51: NOTICE:  la vista «v_control_lote_almacen» no existe, omitiendo
+DROP VIEW
+psql:unidades/U4/sql/01_migrar_fnbc_transaccional.sql:52: NOTICE:  la tabla «lote_responsable» no existe, omitiendo
+DROP TABLE
+psql:unidades/U4/sql/01_migrar_fnbc_transaccional.sql:53: NOTICE:  la tabla «responsable_deposito» no existe, omitiendo
+DROP TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE VIEW
+INSERT 0 2
+INSERT 0 3
+DO
+psql:unidades/U4/sql/01_migrar_fnbc_transaccional.sql:139: NOTICE:  Migración FNBC verificada: 3 filas, doble EXCEPT = 0, DF2 OK
+COMMIT
+         origen          | filas 
+-------------------------+-------
+ legado                  |     3
+ r1_responsable_deposito |     2
+ r2_lote_responsable     |     3
+ vista                   |     3
+(4 filas)
+
+exit_code=0

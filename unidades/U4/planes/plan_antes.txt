@@ -1,0 +1,65 @@
+                                                                                               QUERY PLAN                                                                                                
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=12079.24..12079.26 rows=5 width=210) (actual time=47.342..51.990 rows=4.00 loops=1)
+   Buffers: shared hit=20535 read=1758
+   ->  Sort  (cost=12079.24..12079.52 rows=110 width=210) (actual time=47.341..51.989 rows=4.00 loops=1)
+         Sort Key: (sum(dp.subtotal)) DESC
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=20535 read=1758
+         ->  Finalize GroupAggregate  (cost=12043.31..12077.42 rows=110 width=210) (actual time=47.321..51.973 rows=4.00 loops=1)
+               Group Key: c.nombre
+               Buffers: shared hit=20532 read=1758
+               ->  Gather Merge  (cost=12043.31..12074.06 rows=264 width=210) (actual time=47.315..51.964 rows=12.00 loops=1)
+                     Workers Planned: 2
+                     Workers Launched: 2
+                     Buffers: shared hit=20532 read=1758
+                     ->  Sort  (cost=11043.29..11043.56 rows=110 width=210) (actual time=25.233..25.235 rows=4.00 loops=3)
+                           Sort Key: c.nombre
+                           Sort Method: quicksort  Memory: 25kB
+                           Buffers: shared hit=20532 read=1758
+                           Worker 0:  Sort Method: quicksort  Memory: 25kB
+                           Worker 1:  Sort Method: quicksort  Memory: 25kB
+                           ->  Partial HashAggregate  (cost=11038.19..11039.56 rows=110 width=210) (actual time=25.202..25.206 rows=4.00 loops=3)
+                                 Group Key: c.nombre
+                                 Batches: 1  Memory Usage: 32kB
+                                 Buffers: shared hit=20516 read=1758
+                                 Worker 0:  Batches: 1  Memory Usage: 32kB
+                                 Worker 1:  Batches: 1  Memory Usage: 32kB
+                                 ->  Hash Join  (cost=3910.38..11026.03 rows=2431 width=183) (actual time=21.042..24.780 rows=2000.00 loops=3)
+                                       Hash Cond: (pr.categoria_id = c.id)
+                                       Buffers: shared hit=20516 read=1758
+                                       ->  Nested Loop  (cost=3897.91..11006.93 rows=2431 width=13) (actual time=20.744..24.212 rows=2000.00 loops=3)
+                                             Buffers: shared hit=20513 read=1758
+                                             ->  Parallel Hash Join  (cost=3897.62..10235.42 rows=2431 width=13) (actual time=20.710..21.247 rows=2000.00 loops=3)
+                                                   Hash Cond: (dp.pedido_id = ped.id)
+                                                   Buffers: shared hit=2511 read=1758
+                                                   ->  Parallel Seq Scan on detalle_pedido dp  (cost=0.00..5893.72 rows=169172 width=21) (actual time=0.017..12.318 rows=135337.00 loops=3)
+                                                         Filter: (NOT eliminado)
+                                                         Rows Removed by Filter: 0
+                                                         Buffers: shared hit=2444 read=1758
+                                                   ->  Parallel Hash  (cost=3876.17..3876.17 rows=1716 width=8) (actual time=0.232..0.233 rows=1000.00 loops=3)
+                                                         Buckets: 4096  Batches: 1  Memory Usage: 160kB
+                                                         Buffers: shared hit=67
+                                                         ->  Parallel Bitmap Heap Scan on pedido ped  (cost=34.90..3876.17 rows=1716 width=8) (actual time=0.130..0.430 rows=3000.00 loops=1)
+                                                               Recheck Cond: ((fecha = CURRENT_DATE) AND (NOT eliminado))
+                                                               Heap Blocks: exact=60
+                                                               Buffers: shared hit=67
+                                                               ->  Bitmap Index Scan on ix_pedido_fecha_estado_vig  (cost=0.00..34.17 rows=2917 width=0) (actual time=0.108..0.108 rows=5994.00 loops=1)
+                                                                     Index Cond: (fecha = CURRENT_DATE)
+                                                                     Index Searches: 1
+                                                                     Buffers: shared hit=7
+                                             ->  Index Scan using producto_pkey on producto pr  (cost=0.29..0.32 rows=1 width=16) (actual time=0.001..0.001 rows=1.00 loops=6000)
+                                                   Index Cond: (id = dp.producto_id)
+                                                   Index Searches: 6000
+                                                   Buffers: shared hit=18002
+                                       ->  Hash  (cost=11.10..11.10 rows=110 width=186) (actual time=0.290..0.290 rows=5.00 loops=3)
+                                             Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                             Buffers: shared hit=3
+                                             ->  Seq Scan on categoria c  (cost=0.00..11.10 rows=110 width=186) (actual time=0.282..0.283 rows=5.00 loops=3)
+                                                   Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=538
+ Planning Time: 7.937 ms
+ Execution Time: 52.106 ms
+(61 filas)
+

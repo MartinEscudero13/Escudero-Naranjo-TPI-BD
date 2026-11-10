@@ -1,0 +1,22 @@
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=13.17..13.18 rows=4 width=15) (actual time=0.057..0.058 rows=4.00 loops=1)
+   Buffers: shared hit=6
+   ->  Sort  (cost=13.17..13.18 rows=4 width=15) (actual time=0.057..0.057 rows=4.00 loops=1)
+         Sort Key: total_vendido DESC
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=6
+         ->  Bitmap Heap Scan on mv_ventas_dia_categoria  (cost=4.31..13.13 rows=4 width=15) (actual time=0.033..0.034 rows=4.00 loops=1)
+               Recheck Cond: (fecha = CURRENT_DATE)
+               Heap Blocks: exact=1
+               Buffers: shared hit=3
+               ->  Bitmap Index Scan on ux_mv_ventas_dia_cat  (cost=0.00..4.31 rows=4 width=0) (actual time=0.015..0.015 rows=4.00 loops=1)
+                     Index Cond: (fecha = CURRENT_DATE)
+                     Index Searches: 1
+                     Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=99
+ Planning Time: 1.090 ms
+ Execution Time: 0.083 ms
+(18 filas)
+
