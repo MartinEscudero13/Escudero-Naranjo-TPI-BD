@@ -1,0 +1,272 @@
+-- =====================================================================
+-- Evidencia de ejecución — PostgreSQL
+-- Base: foodstore | Motor: PostgreSQL 18.6
+-- Fecha: 2026-11-05
+-- Comando: psql -U postgres -h 127.0.0.1 -d foodstore -f consultas_postgresql.sql
+-- =====================================================================
+
+== Versión del motor ==
+                                 version                                 
+-------------------------------------------------------------------------
+ PostgreSQL 18.6 on x86_64-windows, compiled by msvc-19.44.35228, 64-bit
+(1 fila)
+
+== Esquema: pedido ==
+                                     Tabla «public.pedido»
+  Columna   |           Tipo           | Ordenamiento | Nulable  |         Por omisión          
+------------+--------------------------+--------------+----------+------------------------------
+ id         | bigint                   |              | not null | generated always as identity
+ fecha      | date                     |              | not null | CURRENT_DATE
+ estado     | estado_pedido            |              | not null | 'PENDIENTE'::estado_pedido
+ total      | numeric(12,2)            |              | not null | 0
+ forma_pago | forma_pago               |              | not null | 
+ usuario_id | bigint                   |              | not null | 
+ eliminado  | boolean                  |              | not null | false
+ created_at | timestamp with time zone |              | not null | now()
+Índices:
+    "pedido_pkey" PRIMARY KEY, btree (id)
+    "ix_pedido_usuario_id" btree (usuario_id)
+Restricciones CHECK:
+    "chk_pedido_fecha_no_futura" CHECK (fecha <= created_at::date)
+    "pedido_total_check" CHECK (total >= 0::numeric)
+Restricciones de llave foránea:
+    "pedido_usuario_id_fkey" FOREIGN KEY (usuario_id) REFERENCES usuario(id) ON UPDATE CASCADE ON DELETE RESTRICT
+Referenciada por:
+    TABLE "detalle_pedido" CONSTRAINT "detalle_pedido_pedido_id_fkey" FOREIGN KEY (pedido_id) REFERENCES pedido(id) ON UPDATE CASCADE ON DELETE RESTRICT
+Triggers:
+    trg_validar_transicion_estado BEFORE UPDATE OF estado ON pedido FOR EACH ROW EXECUTE FUNCTION fn_validar_transicion_estado()
+
+== Esquema: detalle_pedido ==
+                                    Tabla «public.detalle_pedido»
+     Columna     |           Tipo           | Ordenamiento | Nulable  |         Por omisión          
+-----------------+--------------------------+--------------+----------+------------------------------
+ id              | bigint                   |              | not null | generated always as identity
+ cantidad        | integer                  |              | not null | 
+ precio_unitario | numeric(10,2)            |              | not null | 
+ subtotal        | numeric(12,2)            |              | not null | 
+ pedido_id       | bigint                   |              | not null | 
+ producto_id     | bigint                   |              | not null | 
+ eliminado       | boolean                  |              | not null | false
+ created_at      | timestamp with time zone |              | not null | now()
+Índices:
+    "detalle_pedido_pkey" PRIMARY KEY, btree (id)
+    "detalle_pedido_pedido_id_producto_id_key" UNIQUE CONSTRAINT, btree (pedido_id, producto_id)
+    "ix_detalle_producto_id" btree (producto_id)
+Restricciones CHECK:
+    "detalle_pedido_cantidad_check" CHECK (cantidad > 0)
+    "detalle_pedido_precio_unitario_check" CHECK (precio_unitario >= 0::numeric)
+    "detalle_pedido_subtotal_check" CHECK (subtotal >= 0::numeric)
+Restricciones de llave foránea:
+    "detalle_pedido_pedido_id_fkey" FOREIGN KEY (pedido_id) REFERENCES pedido(id) ON UPDATE CASCADE ON DELETE RESTRICT
+    "detalle_pedido_producto_id_fkey" FOREIGN KEY (producto_id) REFERENCES producto(id) ON UPDATE CASCADE ON DELETE RESTRICT
+Triggers:
+    trg_subtotal BEFORE INSERT OR UPDATE ON detalle_pedido FOR EACH ROW EXECUTE FUNCTION fn_set_subtotal()
+    trg_total_ins AFTER INSERT ON detalle_pedido REFERENCING NEW TABLE AS afectados FOR EACH STATEMENT EXECUTE FUNCTION fn_recalcular_total()
+    trg_total_upd AFTER UPDATE ON detalle_pedido REFERENCING NEW TABLE AS afectados FOR EACH STATEMENT EXECUTE FUNCTION fn_recalcular_total()
+    trg_validar_stock_detalle BEFORE INSERT OR UPDATE OF cantidad ON detalle_pedido FOR EACH ROW EXECUTE FUNCTION fn_validar_stock_detalle()
+
+== Esquema: usuario ==
+                                     Tabla «public.usuario»
+  Columna   |           Tipo           | Ordenamiento | Nulable  |         Por omisión          
+------------+--------------------------+--------------+----------+------------------------------
+ id         | bigint                   |              | not null | generated always as identity
+ nombre     | character varying(80)    |              | not null | 
+ apellido   | character varying(80)    |              | not null | 
+ mail       | character varying(120)   |              | not null | 
+ celular    | character varying(30)    |              |          | 
+ contrasena | character varying(255)   |              | not null | 
+ rol        | rol                      |              | not null | 'USUARIO'::rol
+ eliminado  | boolean                  |              | not null | false
+ created_at | timestamp with time zone |              | not null | now()
+Índices:
+    "usuario_pkey" PRIMARY KEY, btree (id)
+    "ix_usuario_mail_vigente" btree (mail) WHERE eliminado = false
+    "usuario_mail_key" UNIQUE CONSTRAINT, btree (mail)
+Referenciada por:
+    TABLE "pedido" CONSTRAINT "pedido_usuario_id_fkey" FOREIGN KEY (usuario_id) REFERENCES usuario(id) ON UPDATE CASCADE ON DELETE RESTRICT
+
+== Esquema: producto ==
+                                     Tabla «public.producto»
+   Columna    |           Tipo           | Ordenamiento | Nulable  |         Por omisión          
+--------------+--------------------------+--------------+----------+------------------------------
+ id           | bigint                   |              | not null | generated always as identity
+ nombre       | character varying(120)   |              | not null | 
+ precio       | numeric(10,2)            |              | not null | 
+ descripcion  | character varying(255)   |              |          | 
+ stock        | integer                  |              | not null | 0
+ imagen       | character varying(255)   |              |          | 
+ disponible   | boolean                  |              | not null | true
+ categoria_id | bigint                   |              | not null | 
+ eliminado    | boolean                  |              | not null | false
+ created_at   | timestamp with time zone |              | not null | now()
+Índices:
+    "producto_pkey" PRIMARY KEY, btree (id)
+    "ix_producto_categoria_id" btree (categoria_id)
+    "ix_producto_nombre_vigente" btree (nombre) WHERE eliminado = false
+Restricciones CHECK:
+    "producto_precio_check" CHECK (precio >= 0::numeric)
+    "producto_stock_check" CHECK (stock >= 0)
+Restricciones de llave foránea:
+    "producto_categoria_id_fkey" FOREIGN KEY (categoria_id) REFERENCES categoria(id) ON UPDATE CASCADE ON DELETE RESTRICT
+Referenciada por:
+    TABLE "detalle_pedido" CONSTRAINT "detalle_pedido_producto_id_fkey" FOREIGN KEY (producto_id) REFERENCES producto(id) ON UPDATE CASCADE ON DELETE RESTRICT
+
+== Esquema: categoria ==
+                                    Tabla «public.categoria»
+   Columna   |           Tipo           | Ordenamiento | Nulable  |         Por omisión          
+-------------+--------------------------+--------------+----------+------------------------------
+ id          | bigint                   |              | not null | generated always as identity
+ nombre      | character varying(80)    |              | not null | 
+ descripcion | character varying(255)   |              |          | 
+ eliminado   | boolean                  |              | not null | false
+ created_at  | timestamp with time zone |              | not null | now()
+Índices:
+    "categoria_pkey" PRIMARY KEY, btree (id)
+    "categoria_nombre_key" UNIQUE CONSTRAINT, btree (nombre)
+    "ix_categoria_nombre_vigente" btree (nombre) WHERE eliminado = false
+Referenciada por:
+    TABLE "producto" CONSTRAINT "producto_categoria_id_fkey" FOREIGN KEY (categoria_id) REFERENCES categoria(id) ON UPDATE CASCADE ON DELETE RESTRICT
+
+== Pedidos de la fuente ==
+ id |   fecha    |   estado   | forma_pago |  total   | usuario_id | eliminado | nombre | apellido  |         mail         
+----+------------+------------+------------+----------+------------+-----------+--------+-----------+----------------------
+  1 | 2026-06-01 | TERMINADO  | EFECTIVO   |  8500.00 |          2 | f         | Juan   | Pérez     | juan.perez@mail.com
+  2 | 2026-06-05 | CONFIRMADO | TARJETA    |  5300.00 |          3 | f         | María  | López     | maria.lopez@mail.com
+  3 | 2026-07-10 | CONFIRMADO | TARJETA    |     0.00 |          4 | t         | Carlos | Fernández | carlos.fdz@mail.com
+  4 | 2026-07-15 | TERMINADO  | EFECTIVO   | 14400.00 |          2 | f         | Juan   | Pérez     | juan.perez@mail.com
+  5 | 2026-07-18 | CANCELADO  | EFECTIVO   |   700.00 |          3 | t         | María  | López     | maria.lopez@mail.com
+  6 | 2026-09-22 | PENDIENTE  | EFECTIVO   |  8400.00 |          2 | f         | Juan   | Pérez     | juan.perez@mail.com
+(6 filas)
+
+== Detalle de pedidos de la fuente ==
+ id | pedido_id | producto_id |     nombre     | cantidad | precio_unitario | subtotal | eliminado 
+----+-----------+-------------+----------------+----------+-----------------+----------+-----------
+  1 |         1 |           1 | Muzzarella     |        2 |         3200.00 |  6400.00 | f
+  2 |         1 |           4 | Carne          |        3 |          700.00 |  2100.00 | f
+  3 |         2 |           2 | Fugazzeta      |        1 |         3500.00 |  3500.00 | f
+  4 |         2 |           7 | Coca-Cola 1.5L |        1 |         1800.00 |  1800.00 | f
+  5 |         3 |           5 | Jamón y queso  |        6 |          650.00 |  3900.00 | t
+  6 |         3 |           9 | Flan casero    |        1 |         1200.00 |  1200.00 | t
+  7 |         4 |           3 | Napolitana     |        3 |         3600.00 | 10800.00 | f
+  8 |         4 |           7 | Coca-Cola 1.5L |        2 |         1800.00 |  3600.00 | f
+  9 |         5 |           4 | Carne          |        1 |          700.00 |   700.00 | t
+ 10 |         6 |           1 | Muzzarella     |        2 |         3300.00 |  6600.00 | f
+ 11 |         6 |           7 | Coca-Cola 1.5L |        1 |         1800.00 |  1800.00 | f
+(11 filas)
+
+== Consistencia de totales ==
+ id |  total   | suma_activa | suma_total | cumple_regla 
+----+----------+-------------+------------+--------------
+  1 |  8500.00 |     8500.00 |    8500.00 | t
+  2 |  5300.00 |     5300.00 |    5300.00 | t
+  3 |     0.00 |           0 |    5100.00 | t
+  4 | 14400.00 |    14400.00 |   14400.00 | t
+  5 |   700.00 |           0 |     700.00 | f
+  6 |  8400.00 |     8400.00 |    8400.00 | t
+(6 filas)
+
+== b) Pedidos activos en estado TERMINADO ==
+ pedido_id |  estado   |  total   
+-----------+-----------+----------
+         1 | TERMINADO |  8500.00
+         4 | TERMINADO | 14400.00
+(2 filas)
+
+== c) Pedidos activos con Coca-Cola 1.5L ==
+ pedido_id |   estado   |    producto    
+-----------+------------+----------------
+         2 | CONFIRMADO | Coca-Cola 1.5L
+         4 | TERMINADO  | Coca-Cola 1.5L
+         6 | PENDIENTE  | Coca-Cola 1.5L
+(3 filas)
+
+== Funciones y triggers de integridad ==
+                                                                                               Listado de funciones
+ Esquema |     Nombre      | Tipo de dato de salida | Tipos de datos de argumentos | Tipo | Volatilidad | Paralelismo |  Dueño   | Seguridad | ¿Leakproof? | Privilegios | Lenguaje | Nombre interno | Descripción 
+---------+-----------------+------------------------+------------------------------+------+-------------+-------------+----------+-----------+-------------+-------------+----------+----------------+-------------
+ public  | fn_set_subtotal | trigger                |                              | func | volátil     | insegura    | postgres | invocador | no          |             | plpgsql  |                | 
+(1 fila)
+
+CREATE OR REPLACE FUNCTION public.fn_set_subtotal()
+ RETURNS trigger
+ LANGUAGE plpgsql
+AS $function$
+BEGIN
+    IF NEW.precio_unitario IS NULL THEN
+        SELECT precio INTO NEW.precio_unitario
+        FROM producto WHERE id = NEW.producto_id;
+    END IF;
+    NEW.subtotal := NEW.cantidad * NEW.precio_unitario;
+    RETURN NEW;
+END;
+$function$
+                                                                                                 Listado de funciones
+ Esquema |       Nombre        | Tipo de dato de salida | Tipos de datos de argumentos | Tipo | Volatilidad | Paralelismo |  Dueño   | Seguridad | ¿Leakproof? | Privilegios | Lenguaje | Nombre interno | Descripción 
+---------+---------------------+------------------------+------------------------------+------+-------------+-------------+----------+-----------+-------------+-------------+----------+----------------+-------------
+ public  | fn_recalcular_total | trigger                |                              | func | volátil     | insegura    | postgres | invocador | no          |             | plpgsql  |                | 
+(1 fila)
+
+CREATE OR REPLACE FUNCTION public.fn_recalcular_total()
+ RETURNS trigger
+ LANGUAGE plpgsql
+AS $function$
+BEGIN
+    UPDATE pedido p
+    SET    total = calcular_total_pedido(p.id)
+    WHERE  p.id IN (SELECT pedido_id FROM afectados);
+    RETURN NULL;
+END;
+$function$
+                                    Tabla «public.detalle_pedido»
+     Columna     |           Tipo           | Ordenamiento | Nulable  |         Por omisión          
+-----------------+--------------------------+--------------+----------+------------------------------
+ id              | bigint                   |              | not null | generated always as identity
+ cantidad        | integer                  |              | not null | 
+ precio_unitario | numeric(10,2)            |              | not null | 
+ subtotal        | numeric(12,2)            |              | not null | 
+ pedido_id       | bigint                   |              | not null | 
+ producto_id     | bigint                   |              | not null | 
+ eliminado       | boolean                  |              | not null | false
+ created_at      | timestamp with time zone |              | not null | now()
+Índices:
+    "detalle_pedido_pkey" PRIMARY KEY, btree (id)
+    "detalle_pedido_pedido_id_producto_id_key" UNIQUE CONSTRAINT, btree (pedido_id, producto_id)
+    "ix_detalle_producto_id" btree (producto_id)
+Restricciones CHECK:
+    "detalle_pedido_cantidad_check" CHECK (cantidad > 0)
+    "detalle_pedido_precio_unitario_check" CHECK (precio_unitario >= 0::numeric)
+    "detalle_pedido_subtotal_check" CHECK (subtotal >= 0::numeric)
+Restricciones de llave foránea:
+    "detalle_pedido_pedido_id_fkey" FOREIGN KEY (pedido_id) REFERENCES pedido(id) ON UPDATE CASCADE ON DELETE RESTRICT
+    "detalle_pedido_producto_id_fkey" FOREIGN KEY (producto_id) REFERENCES producto(id) ON UPDATE CASCADE ON DELETE RESTRICT
+Triggers:
+    trg_subtotal BEFORE INSERT OR UPDATE ON detalle_pedido FOR EACH ROW EXECUTE FUNCTION fn_set_subtotal()
+    trg_total_ins AFTER INSERT ON detalle_pedido REFERENCING NEW TABLE AS afectados FOR EACH STATEMENT EXECUTE FUNCTION fn_recalcular_total()
+    trg_total_upd AFTER UPDATE ON detalle_pedido REFERENCING NEW TABLE AS afectados FOR EACH STATEMENT EXECUTE FUNCTION fn_recalcular_total()
+    trg_validar_stock_detalle BEFORE INSERT OR UPDATE OF cantidad ON detalle_pedido FOR EACH ROW EXECUTE FUNCTION fn_validar_stock_detalle()
+
+== Prueba: alta de detalle con precio NULL y cambio posterior del catálogo ==
+BEGIN
+INSERT 0 1
+ id | pedido_id | producto_id | cantidad | precio_unitario | subtotal | precio_catalogo 
+----+-----------+-------------+----------+-----------------+----------+-----------------
+ 18 |         6 |           8 |        1 |          900.00 |   900.00 |          900.00
+(1 fila)
+
+UPDATE 1
+ id | pedido_id | producto_id | cantidad | precio_unitario | subtotal | precio_catalogo 
+----+-----------+-------------+----------+-----------------+----------+-----------------
+ 18 |         6 |           8 |        1 |          900.00 |   900.00 |         1500.00
+(1 fila)
+
+ROLLBACK
+== Totales recalculados por función ==
+ pedido_id | total_almacenado | total_calculado 
+-----------+------------------+-----------------
+         1 |          8500.00 |         8500.00
+         2 |          5300.00 |         5300.00
+         3 |             0.00 |               0
+         4 |         14400.00 |        14400.00
+         5 |           700.00 |               0
+         6 |          8400.00 |         8400.00
+(6 filas)

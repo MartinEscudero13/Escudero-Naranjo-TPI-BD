@@ -1,0 +1,35 @@
+-- =====================================================================
+-- Evidencia de consulta a IA — TP Unidad 7 (Food Store / NoSQL)
+-- Herramienta: OpenCode — asistente de IA del entorno de desarrollo
+-- Modelo: DeepSeek V4.1 Flash
+-- Fecha: 2026-11-05
+-- Tema: PostgreSQL vs. MongoDB para pedidos de Food Store
+-- =====================================================================
+
+PROMPT:
+"Tenemos una base PostgreSQL llamada Food Store con un modelo normalizado:
+pedido, detalle_pedido (con precio_unitario histórico), usuario y producto.
+Los pedidos se consultan frecuentemente completos (pedido + líneas + datos del
+cliente). Necesitamos conservar la coherencia entre cantidades y precios (el
+precio de compra no debe cambiar si el catálogo se actualiza). ¿Conviene
+mantener PostgreSQL, migrar a MongoDB o combinar ambos? Comparar en términos
+de modelo de datos, acceso a pedidos completos y garantía de consistencia."
+
+RESPUESTA (extracto):
+A. "MongoDB es más eficiente para leer pedidos completos porque no requiere
+   JOINs: el pedido, sus líneas y el cliente se leen en un solo documento.
+   La ganancia principal es la reducción de round-trips, no necesariamente
+   una única operación de disco."
+
+B. "PostgreSQL garantiza integridad referencial mediante FOREIGN KEY y
+   transacciones ACID, lo que hace más difícil que un precio se actualice
+   retroactivamente; en MongoDB esa garantía debe implementarse manualmente
+   en la aplicación."
+
+C. "El precio histórico se conserva en ambos modelos si se copia en la línea;
+   la diferencia es que PostgreSQL normaliza el catálogo y MongoDB duplica
+   el snapshot."
+
+NOTA:
+El resto de la respuesta se sintetiza en el informe. No se transcribe la
+conversación completa, según la consigna de entrega.

@@ -1,0 +1,201 @@
+-- =====================================================================
+-- Evidencia de ejecución — MongoDB
+-- Base: foodstore_nosql | Colección: pedidos
+-- Motor: MongoDB 8.0.23 | Shell: mongosh 2.14.1
+-- Fecha: 2026-11-05
+-- Comando: mongosh "mongodb://127.0.0.1:27017/foodstore_nosql?directConnection=true" --file consultas_mongodb.js
+-- =====================================================================
+
+== Versiones ==
+mongosh 2.14.1
+server 8.0.23
+
+
+== Resultado del insertMany ==
+{
+  acknowledged: true,
+  insertedIds: {
+    '0': ObjectId('6aec93baef68a95ee64be4dd'),
+    '1': ObjectId('6aec93baef68a95ee64be4de'),
+    '2': ObjectId('6aec93baef68a95ee64be4df'),
+    '3': ObjectId('6aec93baef68a95ee64be4e0'),
+    '4': ObjectId('6aec93baef68a95ee64be4e1')
+  }
+}
+countDocuments(): 5
+
+== Cantidad de líneas migradas ==
+[
+  {
+    lineas: 10
+  }
+]
+
+== a) Todos los pedidos (id y estado) ==
+[
+  {
+    pedido_id: 1,
+    estado: 'TERMINADO',
+    eliminado: false
+  },
+  {
+    pedido_id: 2,
+    estado: 'CONFIRMADO',
+    eliminado: false
+  },
+  {
+    pedido_id: 3,
+    estado: 'CONFIRMADO',
+    eliminado: true
+  },
+  {
+    pedido_id: 4,
+    estado: 'TERMINADO',
+    eliminado: false
+  },
+  {
+    pedido_id: 6,
+    estado: 'PENDIENTE',
+    eliminado: false
+  }
+]
+
+== b) Pedidos en estado TERMINADO (activos) ==
+[
+  {
+    pedido_id: 1,
+    estado: 'TERMINADO',
+    total: Decimal128('8500.00')
+  },
+  {
+    pedido_id: 4,
+    estado: 'TERMINADO',
+    total: Decimal128('14400.00')
+  }
+]
+
+== c) Pedidos activos con el producto Coca-Cola 1.5L (producto_id 7) ==
+[
+  {
+    pedido_id: 2,
+    estado: 'CONFIRMADO'
+  },
+  {
+    pedido_id: 4,
+    estado: 'TERMINADO'
+  },
+  {
+    pedido_id: 6,
+    estado: 'PENDIENTE'
+  }
+]
+
+== d) Pedidos activos con total > 8000.00 ==
+[
+  {
+    pedido_id: 1,
+    estado: 'TERMINADO',
+    total: Decimal128('8500.00')
+  },
+  {
+    pedido_id: 4,
+    estado: 'TERMINADO',
+    total: Decimal128('14400.00')
+  },
+  {
+    pedido_id: 6,
+    estado: 'PENDIENTE',
+    total: Decimal128('8400.00')
+  }
+]
+
+== Documento completo de ejemplo (pedido 1) ==
+{
+  _id: ObjectId('6aec93baef68a95ee64be4dd'),
+  pedido_id: 1,
+  fecha: ISODate('2026-06-01T00:00:00.000Z'),
+  estado: 'TERMINADO',
+  forma_pago: 'EFECTIVO',
+  total: Decimal128('8500.00'),
+  eliminado: false,
+  cliente: {
+    usuario_id: 2,
+    nombre: 'Juan',
+    apellido: 'Pérez',
+    mail: 'juan.perez@mail.com'
+  },
+  lineas: [
+    {
+      detalle_id: 1,
+      producto_id: 1,
+      nombre_producto: 'Muzzarella',
+      cantidad: 2,
+      precio_unitario: Decimal128('3200.00'),
+      subtotal: Decimal128('6400.00'),
+      eliminado: false
+    },
+    {
+      detalle_id: 2,
+      producto_id: 4,
+      nombre_producto: 'Carne',
+      cantidad: 3,
+      precio_unitario: Decimal128('700.00'),
+      subtotal: Decimal128('2100.00'),
+      eliminado: false
+    }
+  ]
+}
+
+== Prueba negativa: pedido 5 inconsistente ==
+Rechazado por el validador: Document failed validation
+countDocuments() después de la prueba: 5
+
+== Índices de la colección ==
+[
+  {
+    v: 2,
+    key: {
+      _id: 1
+    },
+    name: '_id_'
+  },
+  {
+    v: 2,
+    key: {
+      pedido_id: 1
+    },
+    name: 'pedido_id_1',
+    unique: true
+  },
+  {
+    v: 2,
+    key: {
+      'lineas.detalle_id': 1
+    },
+    name: 'lineas.detalle_id_1',
+    unique: true
+  },
+  {
+    v: 2,
+    key: {
+      estado: 1,
+      eliminado: 1
+    },
+    name: 'estado_1_eliminado_1'
+  },
+  {
+    v: 2,
+    key: {
+      'lineas.producto_id': 1,
+      'lineas.eliminado': 1
+    },
+    name: 'lineas.producto_id_1_lineas.eliminado_1'
+  },
+  {
+    v: 2,
+    key: {
+      total: 1
+    },
+    name: 'total_1'
+  }
+]
