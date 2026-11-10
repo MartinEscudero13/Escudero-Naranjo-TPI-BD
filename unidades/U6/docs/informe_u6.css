@@ -1,0 +1,129 @@
+﻿@page {
+  size: A4;
+  margin: 8mm 10mm 10mm 10mm;
+}
+
+html { font-size: 8.4pt; }
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #1f2933;
+  line-height: 1.24;
+  margin: 0;
+}
+
+/* ---------- Cabecera / banner ---------- */
+header#title-block-header {
+  background: #0b3d2e;
+  color: #ffffff;
+  padding: 3.6mm 5.5mm 3.2mm 5.5mm;
+  border-radius: 1.8mm;
+  margin: 0 0 3mm 0;
+  position: relative;
+  overflow: hidden;
+}
+header#title-block-header::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 1.4mm;
+  background: linear-gradient(90deg, #d97706 0%, #f2b45c 55%, #0b3d2e 100%);
+}
+header#title-block-header h1.title {
+  font-size: 17.5pt;
+  line-height: 1.05;
+  margin: 0 0 1.2mm 0;
+  color: #ffffff;
+  border: none;
+  padding: 0;
+}
+header#title-block-header p.subtitle {
+  font-size: 9.8pt;
+  color: #cfe3da;
+  margin: 0 0 1.8mm 0;
+}
+header#title-block-header p.author,
+header#title-block-header p.date {
+  font-size: 7.7pt;
+  color: #a9c9bb;
+  margin: 0.2mm 0;
+}
+
+/* ---------- Métricas en línea ---------- */
+.metrics {
+  background: #fff7ed;
+  border-left: 3.2px solid #d97706;
+  padding: 1.2mm 2.4mm;
+  margin: 0 0 2mm 0;`n  font-size: 8pt;
+  color: #4a2c0b;
+}
+.metrics strong { color: #7c2d12; }
+
+/* ---------- Secciones ---------- */
+h2 {
+  font-size: 10.4pt;
+  margin: 2.6mm 0 0.9mm 0;
+  padding: 0.7mm 0 0.7mm 2.4mm;
+  color: #0b3d2e;
+  border-left: 3.6px solid #d97706;
+  background: linear-gradient(90deg, #eef5f1 0%, rgba(238,245,241,0) 78%);
+  page-break-after: avoid;
+}
+h3 {
+  font-size: 9.6pt;
+  margin: 2.4mm 0 0.7mm 0;
+  color: #14523f;
+  page-break-after: avoid;
+}
+
+p { margin: 0 0 1.3mm 0; text-align: justify; }
+
+/* ---------- Tablas ---------- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.2mm 0 2.4mm 0;
+  font-size: 7.1pt;
+  page-break-inside: auto;
+}
+th {
+  background: #0b3d2e;
+  color: #ffffff;
+  text-align: left;
+  padding: 1mm 1.2mm;
+  font-weight: 600;
+}
+td {
+  border-bottom: 1px solid #d5ded9;
+  padding: 0.7mm 1.1mm;
+  vertical-align: top;
+}
+tr:nth-child(even) td { background: #f7faf8; }
+tr { page-break-inside: avoid; }
+
+/* ---------- Código ---------- */
+code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 7.1pt;
+  background: #f1f3f2;
+  padding: 0 0.4mm;
+  border-radius: 0.7mm;
+}
+pre {
+  background: #f4f6f5;
+  border: 1px solid #d5ded9;
+  border-radius: 1mm;
+  padding: 1.4mm;
+  font-size: 7.1pt;
+  line-height: 1.18;
+  white-space: pre-wrap;
+  page-break-inside: avoid;
+}
+
+/* ---------- Listas ---------- */
+ul, ol { margin: 0.6mm 0 1.4mm 4.6mm; padding: 0; }
+li { margin-bottom: 0.45mm; text-align: justify; }
+
+strong { color: #0b3d2e; }
+
+

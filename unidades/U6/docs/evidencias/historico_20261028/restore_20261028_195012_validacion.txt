@@ -1,0 +1,63 @@
+﻿==============================================================
+ VALIDACIONES POST-RESTAURACION
+     base_validada      |            momento            
+------------------------+-------------------------------
+ foodstore_restore_test | 2026-10-28 19:50:13.994835-03
+
+==============================================================
+
+--- 1. CONTEO DE FILAS ---
+      tabla      | filas 
+-----------------+-------
+ categoria       |     6
+ cliente/usuario |     6
+ detalle_pedido  |    11
+ pedido          |     6
+ producto        |    11
+
+   tabla   | eliminadas | vigentes 
+-----------+------------+----------
+ categoria |          2 |        4
+ pedido    |          2 |        4
+ producto  |          2 |        9
+ usuario   |          2 |        4
+
+
+--- 2. RESTRICCIONES LOGICAS (esperado: 0 y 0) ---
+ productos_invalidos | detalles_invalidos | resultado 
+---------------------+--------------------+-----------
+                   0 |                  0 | OK
+
+
+--- 3. CONSISTENCIA pedido.total (esperado: 0 descuadres) ---
+ pedidos_vigentes | pedidos_descuadrados 
+------------------+----------------------
+                4 |                    0
+
+
+--- 4. OBJETOS RESTAURADOS ---
+ tablas | vistas | indices | triggers | funciones | foreign_keys 
+--------+--------+---------+----------+-----------+--------------
+      5 |      4 |      14 |        5 |         6 |            4
+
+
+--- 5. PRUEBA FUNCIONAL DEL PROCEDIMIENTO (se revierte) ---
+ pedidos_antes 
+---------------
+             6
+
+ pedido_creado | total_calculado | suma_detalles |        resultado         
+---------------+-----------------+---------------+--------------------------
+             7 |         6600.00 |       6600.00 | OK: triggers restaurados
+
+ pedidos_despues_rollback 
+--------------------------
+                        6
+
+
+==============================================================
+   resultado_global    
+-----------------------
+ VALIDACION_GLOBAL: OK
+
+==============================================================

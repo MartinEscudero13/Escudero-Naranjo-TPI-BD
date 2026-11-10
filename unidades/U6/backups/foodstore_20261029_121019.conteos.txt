@@ -1,0 +1,22 @@
+﻿# Huella previa al respaldo (mismas metricas se comparan al restaurar)
+# base:   foodstore
+# fecha:  2026-10-29 12:10:19
+# archivo: foodstore_20261029_121019.dump
+categoria|6
+cliente_usuario|6
+detalle_pedido|11
+detalles_invalidos|0
+obj_check|9
+obj_enums|3
+obj_fk|4
+obj_funciones|6
+obj_indices|14
+obj_secuencias|5
+obj_tablas|5
+obj_triggers|5
+obj_vistas|4
+pedido|6
+pedidos_descuadrados|0
+producto|11
+productos_invalidos|0
+

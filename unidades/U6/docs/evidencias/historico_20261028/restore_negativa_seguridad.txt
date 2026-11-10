@@ -1,0 +1,4 @@
+﻿[2026-10-28 19:50:32] ================ INICIO SIMULACRO DE RESTAURACION ================
+[2026-10-28 19:50:32] estado=FALLO motivo=Negativa de seguridad: 'foodstore' es una base protegida. El simulacro solo escribe en una base descartable. tiempo_transcurrido_s=0.00
+[2026-10-28 19:50:32] ================= FIN SIMULACRO DE RESTAURACION =================
+RESTORE_FAIL;motivo=Negativa de seguridad: 'foodstore' es una base protegida. El simulacro solo escribe en una base descartable.

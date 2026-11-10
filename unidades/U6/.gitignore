@@ -1,0 +1,9 @@
+# Los respaldos no se versionan: se regeneran con scripts/backup_foodstore.ps1.
+# Sí se versionan el hash, la huella de conteos y los logs como evidencia.
+backups/*.dump
+
+# Salidas transitorias de psql
+*.tmp
+
+# HTML intermedio del build del PDF
+docs/informe_u6.html

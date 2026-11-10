@@ -1,0 +1,71 @@
+﻿;
+; Archive created at 2026-10-28 19:50:08
+;     dbname: foodstore
+;     TOC Entries: 60
+;     Compression: gzip
+;     Dump Version: 1.16-0
+;     Format: CUSTOM
+;     Integer: 4 bytes
+;     Offset: 8 bytes
+;     Dumped from database version: 18.6
+;     Dumped by pg_dump version: 18.6
+;
+;
+; Selected TOC Entries:
+;
+874; 1247 33650 TYPE public estado_pedido postgres
+877; 1247 33660 TYPE public forma_pago postgres
+871; 1247 33645 TYPE public rol postgres
+233; 1255 33809 FUNCTION public calcular_total_pedido(bigint) postgres
+236; 1255 33814 FUNCTION public fn_recalcular_total() postgres
+235; 1255 33812 FUNCTION public fn_set_subtotal() postgres
+234; 1255 33810 FUNCTION public fn_validar_stock_detalle() postgres
+237; 1255 33817 FUNCTION public fn_validar_transicion_estado() postgres
+238; 1255 33819 PROCEDURE public sp_crear_pedido(bigint, public.forma_pago, jsonb) postgres
+220; 1259 33668 TABLE public categoria postgres
+219; 1259 33667 SEQUENCE public categoria_id_seq postgres
+228; 1259 33755 TABLE public detalle_pedido postgres
+227; 1259 33754 SEQUENCE public detalle_pedido_id_seq postgres
+226; 1259 33730 TABLE public pedido postgres
+225; 1259 33729 SEQUENCE public pedido_id_seq postgres
+222; 1259 33682 TABLE public producto postgres
+221; 1259 33681 SEQUENCE public producto_id_seq postgres
+224; 1259 33709 TABLE public usuario postgres
+223; 1259 33708 SEQUENCE public usuario_id_seq postgres
+229; 1259 33791 VIEW public v_categorias_vigentes postgres
+232; 1259 33804 VIEW public v_pedido_detalle postgres
+231; 1259 33799 VIEW public v_pedidos_resumen postgres
+230; 1259 33795 VIEW public v_productos_vigentes postgres
+5113; 0 33668 TABLE DATA public categoria postgres
+5121; 0 33755 TABLE DATA public detalle_pedido postgres
+5119; 0 33730 TABLE DATA public pedido postgres
+5115; 0 33682 TABLE DATA public producto postgres
+5117; 0 33709 TABLE DATA public usuario postgres
+5128; 0 0 SEQUENCE SET public categoria_id_seq postgres
+5129; 0 0 SEQUENCE SET public detalle_pedido_id_seq postgres
+5130; 0 0 SEQUENCE SET public pedido_id_seq postgres
+5131; 0 0 SEQUENCE SET public producto_id_seq postgres
+5132; 0 0 SEQUENCE SET public usuario_id_seq postgres
+4931; 2606 33680 CONSTRAINT public categoria categoria_nombre_key postgres
+4933; 2606 33678 CONSTRAINT public categoria categoria_pkey postgres
+4948; 2606 33774 CONSTRAINT public detalle_pedido detalle_pedido_pedido_id_producto_id_key postgres
+4950; 2606 33772 CONSTRAINT public detalle_pedido detalle_pedido_pkey postgres
+4946; 2606 33748 CONSTRAINT public pedido pedido_pkey postgres
+4938; 2606 33702 CONSTRAINT public producto producto_pkey postgres
+4941; 2606 33728 CONSTRAINT public usuario usuario_mail_key postgres
+4943; 2606 33726 CONSTRAINT public usuario usuario_pkey postgres
+4934; 1259 33789 INDEX public ix_categoria_nombre_vigente postgres
+4951; 1259 33787 INDEX public ix_detalle_producto_id postgres
+4944; 1259 33786 INDEX public ix_pedido_usuario_id postgres
+4935; 1259 33785 INDEX public ix_producto_categoria_id postgres
+4936; 1259 33788 INDEX public ix_producto_nombre_vigente postgres
+4939; 1259 33790 INDEX public ix_usuario_mail_vigente postgres
+4957; 2620 33813 TRIGGER public detalle_pedido trg_subtotal postgres
+4958; 2620 33815 TRIGGER public detalle_pedido trg_total_ins postgres
+4959; 2620 33816 TRIGGER public detalle_pedido trg_total_upd postgres
+4960; 2620 33811 TRIGGER public detalle_pedido trg_validar_stock_detalle postgres
+4956; 2620 33818 TRIGGER public pedido trg_validar_transicion_estado postgres
+4954; 2606 33775 FK CONSTRAINT public detalle_pedido detalle_pedido_pedido_id_fkey postgres
+4955; 2606 33780 FK CONSTRAINT public detalle_pedido detalle_pedido_producto_id_fkey postgres
+4953; 2606 33749 FK CONSTRAINT public pedido pedido_usuario_id_fkey postgres
+4952; 2606 33703 FK CONSTRAINT public producto producto_categoria_id_fkey postgres

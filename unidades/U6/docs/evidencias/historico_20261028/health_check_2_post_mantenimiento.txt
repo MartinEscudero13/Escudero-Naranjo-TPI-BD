@@ -1,0 +1,87 @@
+﻿
+=== 0. CONTEXTO ===
+ base_conectada | base_objetivo | usuario  | version_motor |       momento_ejecucion       
+----------------+---------------+----------+---------------+-------------------------------
+ foodstore      | foodstore     | postgres | 18.6          | 2026-10-28 19:49:11.324898-03
+
+         chequeo_conexion         
+----------------------------------
+ OK: conectado a la base objetivo
+
+
+=== 1. TAMANO DE LA BASE ===
+   base    | tamano_total |  bytes  
+-----------+--------------+---------
+ foodstore | 8598 kB      | 8804031
+
+     tabla      | tamano_total | solo_datos | indices | filas_estimadas | bytes_por_fila 
+----------------+--------------+------------+---------+-----------------+----------------
+ producto       | 64 kB        | 8192 bytes | 48 kB   |              11 | 5957 bytes
+ usuario        | 64 kB        | 8192 bytes | 48 kB   |               6 | 11 kB
+ categoria      | 56 kB        | 8192 bytes | 48 kB   |               6 | 9557 bytes
+ detalle_pedido | 56 kB        | 8192 bytes | 48 kB   |              11 | 5213 bytes
+ pedido         | 40 kB        | 8192 bytes | 32 kB   |               6 | 6826 bytes
+
+
+=== 2. ACTIVIDAD DE CONEXIONES ===
+ conexiones_actuales | max_conexiones | pct_uso_conexiones | xact_commit | xact_rollback | pct_rollback | deadlocks | conflicts | temp_files | temp_bytes | cache_hit_pct | stats_reset 
+---------------------+----------------+--------------------+-------------+---------------+--------------+-----------+-----------+------------+------------+---------------+-------------
+                   1 |            100 |                1.0 |        7046 |             2 |         0.03 |         0 |         0 |          0 | 0 bytes    |         99.70 | 
+
+ estado | sesiones |  espera_maxima   
+--------+----------+------------------
+ active |        1 | -00:00:00.000001
+
+
+=== 3. ESTADO DE TABLAS ===
+     tabla      | filas_vivas | tuplas_muertas | pct_muertas | last_autovacuum | last_autoanalyze | n_mod_since_analyze | seq_scan | idx_scan | semaforo 
+----------------+-------------+----------------+-------------+-----------------+------------------+---------------------+----------+----------+----------
+ pedido         |           6 |             11 |       64.71 |                 |                  |                   0 |        6 |        0 | OK
+ producto       |          11 |              4 |       26.67 |                 |                  |                   0 |        2 |        0 | OK
+ detalle_pedido |          11 |              3 |       21.43 |                 |                  |                   0 |        3 |       16 | OK
+ categoria      |           6 |              2 |       25.00 |                 |                  |                   0 |        2 |        0 | OK
+ usuario        |           6 |              2 |       25.00 |                 |                  |                   0 |        4 |        0 | OK
+
+ tablas_sin_estadisticas | tablas_usuario 
+-------------------------+----------------
+                       0 |              5
+
+
+=== 4. CONSULTAS ACTIVAS ===
+ pid | usuario | aplicacion | origen | state | espera | edad_transaccion | duracion_query | consulta 
+-----+---------+------------+--------+-------+--------+------------------+----------------+----------
+
+ pid | bloqueado_por_pid | state | espera | consulta 
+-----+-------------------+-------+--------+----------
+
+ consultas_mayores_5min | idle_in_transaction_5min 
+------------------------+--------------------------
+                      0 |                        0
+
+
+=== 5. CONFIGURACION DE RESPALDO ===
+       name       |  setting   
+------------------+------------
+ archive_command  | (disabled)
+ archive_mode     | off
+ archive_timeout  | 0
+ fsync            | on
+ full_page_writes | on
+ max_wal_size     | 1024
+ wal_level        | replica
+
+ ultimo_wal_archivado | ultima_fecha_archivado | archivados_fallidos | ultimo_wal_fallido 
+----------------------+------------------------+---------------------+--------------------
+                      |                        |                   0 | 
+
+
+  NOTA: con archive_mode = off no hay PITR; la granularidad del
+  respaldo es la del ultimo dump (RPO = edad del dump).
+
+=== 6. RESUMEN ===
+ conexiones | tuplas_muertas | tablas_sin_estadisticas | consultas_largas | idle_tx | bloqueos | archive_mode | estado_general 
+------------+----------------+-------------------------+------------------+---------+----------+--------------+----------------
+ 1 / 100    |             22 |                       0 |                0 |       0 |        0 | off          | OK
+
+
+=== FIN health_check ===

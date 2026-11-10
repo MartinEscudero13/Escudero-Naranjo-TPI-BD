@@ -1,0 +1,64 @@
+﻿
+=== 1. CONFIGURACION DE AUTOVACUUM ===
+              name               | setting | unidad 
+---------------------------------+---------+--------
+ autovacuum                      | on      | -
+ autovacuum_analyze_scale_factor | 0.1     | -
+ autovacuum_analyze_threshold    | 50      | -
+ autovacuum_max_workers          | 3       | -
+ autovacuum_naptime              | 60      | s
+ autovacuum_vacuum_cost_delay    | 2       | ms
+ autovacuum_vacuum_cost_limit    | -1      | -
+ autovacuum_vacuum_scale_factor  | 0.2     | -
+ autovacuum_vacuum_threshold     | 50      | -
+
+
+  Lectura: con los valores por defecto, una tabla necesita
+  autovacuum_vacuum_threshold + scale_factor * filas  tuplas muertas
+  para que autovacuum actue (50 + 20%). Para ANALYZE: 50 + 10%.
+  En tablas chicas (menos de ~500 filas) esos umbrales casi nunca
+  se alcanzan: las estadisticas quedan viejas aunque haya datos.
+
+=== 2. ESTADO OBSERVADO POR TABLA ===
+     tabla      | filas_vivas | tuplas_muertas | pct_muertas | last_vacuum | last_autovacuum |         last_analyze          | last_autoanalyze | n_mod_since_analyze | tamano 
+----------------+-------------+----------------+-------------+-------------+-----------------+-------------------------------+------------------+---------------------+--------
+ pedido         |           6 |             11 |       64.71 |             |                 | 2026-10-28 19:48:37.480016-03 |                  |                   0 | 40 kB
+ producto       |          11 |              4 |       26.67 |             |                 | 2026-10-28 19:48:37.483344-03 |                  |                   0 | 64 kB
+ detalle_pedido |          11 |              3 |       21.43 |             |                 | 2026-10-28 19:48:37.475835-03 |                  |                   0 | 56 kB
+ categoria      |           6 |              2 |       25.00 |             |                 | 2026-10-28 19:48:37.471508-03 |                  |                   0 | 56 kB
+ usuario        |           6 |              2 |       25.00 |             |                 | 2026-10-28 19:48:37.48635-03  |                  |                   0 | 64 kB
+
+
+=== 3. DIAGNOSTICO ===
+ tabla | filas_vivas | cambios_sin_analizar | last_analyze | last_autoanalyze | motivo 
+-------+-------------+----------------------+--------------+------------------+--------
+
+ tabla | tuplas_muertas | pct_muertas 
+-------+----------------+-------------
+
+
+  Si la consulta 3.b no devuelve filas, no hay bloat medible por
+  tuplas muertas y NO corresponde ejecutar VACUUM.
+
+=== 4. ACCION EJECUTADA ===
+  4.a) ANALYZE sobre tablas sin estadisticas o con mas del 10% de cambios.
+ sentencia_planificada 
+-----------------------
+
+  4.b) VACUUM (no FULL) solo si hay mas de 50 tuplas muertas y mas del 10% del total.
+       VACUUM simple no bloquea la tabla y devuelve espacio al propio motor.
+
+  (Si no aparece ninguna sentencia arriba, no habia nada que hacer:
+   es el resultado esperado en una base sin bloat.)
+
+=== 5. ESTADO POST-MANTENIMIENTO ===
+     tabla      | filas_vivas | tuplas_muertas |         last_analyze          | last_autoanalyze | n_mod_since_analyze | semaforo 
+----------------+-------------+----------------+-------------------------------+------------------+---------------------+----------
+ categoria      |           6 |              2 | 2026-10-28 19:48:37.471508-03 |                  |                   0 | OK
+ detalle_pedido |          11 |              3 | 2026-10-28 19:48:37.475835-03 |                  |                   0 | OK
+ pedido         |           6 |             11 | 2026-10-28 19:48:37.480016-03 |                  |                   0 | OK
+ producto       |          11 |              4 | 2026-10-28 19:48:37.483344-03 |                  |                   0 | OK
+ usuario        |           6 |              2 | 2026-10-28 19:48:37.48635-03  |                  |                   0 | OK
+
+
+=== FIN maintenance ===

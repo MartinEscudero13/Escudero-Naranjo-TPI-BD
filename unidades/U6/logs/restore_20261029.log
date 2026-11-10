@@ -1,0 +1,36 @@
+﻿[2026-10-29 12:10:31] ================ INICIO SIMULACRO DE RESTAURACION ================
+[2026-10-29 12:10:31] respaldo=<REPO_ROOT>\backups\foodstore_20261029_121019.dump
+[2026-10-29 12:10:31] respaldo_bytes=26584 creado=2026-10-29 12:10:20
+[2026-10-29 12:10:31] sha256=OK (80A22528B80499307214B5D1156768A4ED8C6C52F62774FE0DBE750531F6F428)
+[2026-10-29 12:10:31] destino_limpio=foodstore_restore_test
+[2026-10-29 12:10:31] cronometro=INICIO 2026-10-29 12:10:31.612 rpo_observado_min=0.19
+[2026-10-29 12:10:32] createdb=OK base=foodstore_restore_test
+[2026-10-29 12:10:32] pg_restore exit=0 avisos=0 log=<REPO_ROOT>\docs\evidencias\restore_20261029_121031_pg_restore.txt
+[2026-10-29 12:10:33] cronometro=FIN rto_observado_s=1.56
+[2026-10-29 12:10:33]   metric=categoria valor=6 OK
+[2026-10-29 12:10:33]   metric=cliente_usuario valor=6 OK
+[2026-10-29 12:10:33]   metric=detalle_pedido valor=11 OK
+[2026-10-29 12:10:33]   metric=detalles_invalidos valor=0 OK
+[2026-10-29 12:10:33]   metric=obj_check valor=9 OK
+[2026-10-29 12:10:33]   metric=obj_enums valor=3 OK
+[2026-10-29 12:10:33]   metric=obj_fk valor=4 OK
+[2026-10-29 12:10:33]   metric=obj_funciones valor=6 OK
+[2026-10-29 12:10:33]   metric=obj_indices valor=14 OK
+[2026-10-29 12:10:33]   metric=obj_secuencias valor=5 OK
+[2026-10-29 12:10:33]   metric=obj_tablas valor=5 OK
+[2026-10-29 12:10:33]   metric=obj_triggers valor=5 OK
+[2026-10-29 12:10:33]   metric=obj_vistas valor=4 OK
+[2026-10-29 12:10:33]   metric=pedido valor=6 OK
+[2026-10-29 12:10:33]   metric=pedidos_descuadrados valor=0 OK
+[2026-10-29 12:10:33]   metric=producto valor=11 OK
+[2026-10-29 12:10:33]   metric=productos_invalidos valor=0 OK
+[2026-10-29 12:10:33] validacion=OK comparacion=OK tablas_comparadas=5 filas_totales=40
+[2026-10-29 12:10:33] rto_s=1.56 rto_min=0.03 rpo_min=0.19 rpo_h=0.00
+[2026-10-29 12:10:33] evidencia_validacion=<REPO_ROOT>\docs\evidencias\restore_20261029_121031_validacion.txt
+[2026-10-29 12:10:33] evidencia_metricas=<REPO_ROOT>\docs\evidencias\restore_20261029_121031_metricas.txt
+[2026-10-29 12:10:33] base_destino=foodstore_restore_test (queda disponible para inspeccion)
+[2026-10-29 12:10:33] estado=OK
+[2026-10-29 12:10:33] ================= FIN SIMULACRO DE RESTAURACION =================
+[2026-10-29 12:11:04] ================ INICIO SIMULACRO DE RESTAURACION ================
+[2026-10-29 12:11:04] estado=FALLO motivo=Negativa de seguridad: 'foodstore' es una base protegida. El simulacro solo escribe en una base descartable. tiempo_transcurrido_s=0.00
+[2026-10-29 12:11:04] ================= FIN SIMULACRO DE RESTAURACION =================

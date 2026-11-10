@@ -1,0 +1,8 @@
+﻿
+Name                                  Length LastWriteTime      
+----                                  ------ -------------      
+foodstore_20261028_195008.conteos.txt    446 28/10/2026 19:50:08
+foodstore_20261028_195008.dump         26584 28/10/2026 19:50:08
+foodstore_20261028_195008.dump.sha256     66 28/10/2026 19:50:09
+
+

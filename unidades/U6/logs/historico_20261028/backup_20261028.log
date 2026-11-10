@@ -1,0 +1,34 @@
+﻿[2026-10-28 19:50:08] ==================== INICIO RESPALDO ====================
+[2026-10-28 19:50:08] db=foodstore host=localhost port=5432 user=postgres destino=<REPO_ROOT>\backups
+[2026-10-28 19:50:08] cliente=pg_dump (PostgreSQL) 18.6
+[2026-10-28 19:50:08] conexion=OK base_tamano=foodstore|8598 kB
+[2026-10-28 19:50:08] conteos_previos=<REPO_ROOT>\backups\foodstore_20261028_195008.conteos.txt
+[2026-10-28 19:50:08]   huella categoria|6
+[2026-10-28 19:50:08]   huella cliente_usuario|6
+[2026-10-28 19:50:08]   huella detalle_pedido|11
+[2026-10-28 19:50:08]   huella detalles_invalidos|0
+[2026-10-28 19:50:08]   huella obj_check|9
+[2026-10-28 19:50:08]   huella obj_enums|3
+[2026-10-28 19:50:08]   huella obj_fk|4
+[2026-10-28 19:50:08]   huella obj_funciones|6
+[2026-10-28 19:50:08]   huella obj_indices|14
+[2026-10-28 19:50:08]   huella obj_secuencias|5
+[2026-10-28 19:50:08]   huella obj_tablas|5
+[2026-10-28 19:50:08]   huella obj_triggers|5
+[2026-10-28 19:50:08]   huella obj_vistas|4
+[2026-10-28 19:50:08]   huella pedido|6
+[2026-10-28 19:50:08]   huella pedidos_descuadrados|0
+[2026-10-28 19:50:08]   huella producto|11
+[2026-10-28 19:50:08]   huella productos_invalidos|0
+[2026-10-28 19:50:08] pg_dump -Fc -Z 6 -> <REPO_ROOT>\backups\foodstore_20261028_195008.dump
+[2026-10-28 19:50:09] dump=OK bytes=26584 duracion_s=0.20 toc_entradas=56
+[2026-10-28 19:50:09] sha256=D2E135A609EC7B17673AEDE25E85C1E443F6C020A44A439FFC398F1D95C25FAF
+[2026-10-28 19:50:09] archivo=<REPO_ROOT>\backups\foodstore_20261028_195008.dump
+[2026-10-28 19:50:09] huella=<REPO_ROOT>\backups\foodstore_20261028_195008.conteos.txt
+[2026-10-28 19:50:09] estado=OK duracion_total_s=0.65
+[2026-10-28 19:50:09] ===================== FIN RESPALDO ======================
+[2026-10-28 19:50:31] ==================== INICIO RESPALDO ====================
+[2026-10-28 19:50:32] db=foodstore_inexistente host=localhost port=5432 user=postgres destino=<REPO_ROOT>\backups
+[2026-10-28 19:50:32] cliente=pg_dump (PostgreSQL) 18.6
+[2026-10-28 19:50:32] estado=FALLO motivo=No se pudo conectar a foodstore_inexistente: psql: error: falló la conexión al servidor en «localhost» (::1), puerto 5432: FATAL:  no existe la base de datos «foodstore_inexistente»
+[2026-10-28 19:50:32] ===================== FIN RESPALDO ======================

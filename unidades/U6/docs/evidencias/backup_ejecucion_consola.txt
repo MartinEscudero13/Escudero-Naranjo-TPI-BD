@@ -1,0 +1,30 @@
+﻿[2026-10-29 12:10:19] ==================== INICIO RESPALDO ====================
+[2026-10-29 12:10:19] db=foodstore host=localhost port=5432 user=postgres destino=<REPO_ROOT>\backups
+[2026-10-29 12:10:19] cliente=pg_dump (PostgreSQL) 18.6
+[2026-10-29 12:10:19] conexion=OK base_tamano=foodstore|8630 kB
+[2026-10-29 12:10:19] conteos_previos=<REPO_ROOT>\backups\foodstore_20261029_121019.conteos.txt
+[2026-10-29 12:10:19]   huella categoria|6
+[2026-10-29 12:10:19]   huella cliente_usuario|6
+[2026-10-29 12:10:19]   huella detalle_pedido|11
+[2026-10-29 12:10:19]   huella detalles_invalidos|0
+[2026-10-29 12:10:19]   huella obj_check|9
+[2026-10-29 12:10:19]   huella obj_enums|3
+[2026-10-29 12:10:20]   huella obj_fk|4
+[2026-10-29 12:10:20]   huella obj_funciones|6
+[2026-10-29 12:10:20]   huella obj_indices|14
+[2026-10-29 12:10:20]   huella obj_secuencias|5
+[2026-10-29 12:10:20]   huella obj_tablas|5
+[2026-10-29 12:10:20]   huella obj_triggers|5
+[2026-10-29 12:10:20]   huella obj_vistas|4
+[2026-10-29 12:10:20]   huella pedido|6
+[2026-10-29 12:10:20]   huella pedidos_descuadrados|0
+[2026-10-29 12:10:20]   huella producto|11
+[2026-10-29 12:10:20]   huella productos_invalidos|0
+[2026-10-29 12:10:20] pg_dump -Fc -Z 6 -> <REPO_ROOT>\backups\foodstore_20261029_121019.dump
+[2026-10-29 12:10:20] dump=OK bytes=26584 duracion_s=0.44 toc_entradas=56
+[2026-10-29 12:10:20] sha256=80A22528B80499307214B5D1156768A4ED8C6C52F62774FE0DBE750531F6F428
+[2026-10-29 12:10:20] archivo=<REPO_ROOT>\backups\foodstore_20261029_121019.dump
+[2026-10-29 12:10:20] huella=<REPO_ROOT>\backups\foodstore_20261029_121019.conteos.txt
+[2026-10-29 12:10:20] estado=OK duracion_total_s=1.49
+[2026-10-29 12:10:20] ===================== FIN RESPALDO ======================
+BACKUP_OK;db=foodstore;file=<REPO_ROOT>\backups\foodstore_20261029_121019.dump;bytes=26584;sha256=80A22528B80499307214B5D1156768A4ED8C6C52F62774FE0DBE750531F6F428;duration_s=0.44;toc_entries=56
