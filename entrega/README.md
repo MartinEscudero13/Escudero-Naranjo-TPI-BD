@@ -6,12 +6,14 @@
 
 Esta carpeta es el **punto de entrada único** de la entrega. Reúne la capa de datos completa del proyecto: relacional, documental y móvil, con specs, scripts, evidencias, plan de mantenimiento y bitácora de IA.
 
+**Repositorio:** https://github.com/MartinEscudero13/Escudero-Naranjo-TPI-BD
+
 ## Por dónde empezar
 
 | Documento | Qué contiene |
 |---|---|
 | [`CHECKLIST.md`](CHECKLIST.md) | Objetivo → artefacto → evidencia → estado. Es la verificación rápida contra las Condiciones de Entrega. |
-| [`INFORME_TECNICO_U1-U8.md`](INFORME_TECNICO_U1-U8.md) | Informe técnico con los 5 puntos pedidos: qué se hizo, cómo se probó, resultados, decisiones y uso de IA. |
+| [`INFORME_TECNICO_U1-U8.pdf`](../INFORME_TECNICO_U1-U8.pdf) | Informe técnico final en PDF, en la raíz del repo, con el link del repositorio. |
 | [`DUIA_U1-U8.md`](DUIA_U1-U8.md) | Declaración consolidada de uso de IA, con enlaces a las bitácoras por unidad. |
 | [`CODE_REVIEW_U1-U8.md`](CODE_REVIEW_U1-U8.md) | Code review final de todos los scripts (U1–U8), con decisión humana por hallazgo. |
 | [`unidades/`](../unidades/) | Artefactos por unidad, con un README en cada una. |
@@ -19,10 +21,9 @@ Esta carpeta es el **punto de entrada único** de la entrega. Reúne la capa de 
 ## Estructura
 
 ```text
-TPI-Entrega/
+entrega/
 ├── README.md                         este archivo
 ├── CHECKLIST.md                      matriz de cumplimiento
-├── INFORME_TECNICO_U1-U8.md          informe técnico final
 ├── DUIA_U1-U8.md                     declaración de uso de IA
 ├── CODE_REVIEW_U1-U8.md              revisión final de scripts U1–U8
 └── primera-entrega/                  informe y docx de la primera entrega (U1–U3)
@@ -37,6 +38,8 @@ unidades/
 ├── U7/   NoSQL (MongoDB)
 └── U8/   SQLite, sincronización y code review
 ```
+
+> El informe técnico final está en la **raíz del repositorio**: `INFORME_TECNICO_U1-U8.pdf`.
 
 > `entrega/_historial/` existe solo en el repositorio: guarda los bundles de los repos anidados U5 y S5. No se incluye en el ZIP de entrega.
 

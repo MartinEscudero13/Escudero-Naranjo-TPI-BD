@@ -22,7 +22,7 @@
 | U8.3 | Code review final de todos los scripts de la cursada con decisión humana | ✅ | `entrega/CODE_REVIEW_U1-U8.md` | 11 hallazgos U1–U8: 4 corregidos, 5 aceptados, 2 descartados |
 | — | Capa de datos completa (relacional, documental y móvil) | ✅ | `unidades/U1` a `unidades/U8` | Ver este checklist y los README por unidad |
 | — | Specs, scripts versionados, plan de mantenimiento y bitácora de IA | ✅ | `unidades/*/docs/`, `unidades/*/BITACORA.md`, Git | Commit de consolidación |
-| — | Informe técnico con los 5 puntos pedidos | ✅ | `entrega/INFORME_TECNICO_U1-U8.md` | Este documento |
+| — | Informe técnico con los 5 puntos pedidos | ✅ | `INFORME_TECNICO_U1-U8.pdf` (raíz) | Informe final en PDF |
 | — | DUIA (herramienta, finalidad, prompts) | ✅ | `entrega/DUIA_U1-U8.md` + DUIA/bitácoras por unidad | Enlaces por unidad |
 
 ## 2. Base de la primera entrega (U1–U3)
@@ -52,14 +52,14 @@
 - [x] U4 con Kiro, transacción, rollback y evidencia real.
 - [x] Code review consolidado U1–U8 en `entrega/CODE_REVIEW_U1-U8.md`.
 - [x] DUIA consolidada.
-- [x] Informe técnico U1–U8.
+- [x] Informe técnico U1–U8 en PDF, con link del repositorio.
 - [x] Índice maestro en `entrega/README.md`.
 - [x] Repos anidados convertidos en bundles (`entrega/_historial/`).
 - [x] Scripts de U6 con opción de programación (`programar_backup.ps1`).
 - [x] Anexo de migración transaccional y rollback agregado al docx de U4 (2026-11-09).
 - [x] TP U8 entregado por separado; el TPI no duplica su ZIP interno.
-- [x] Commit del repositorio consolidado (`cdeff5c`, `95d2997` y el commit del anexo U4).
-- [ ] Push al remoto (cuando el equipo lo decida).
+- [x] Historial de 11 commits por unidad en la rama `main`.
+- [x] Push al repositorio remoto: https://github.com/MartinEscudero13/Escudero-Naranjo-TPI-BD
 
 ## 5. Limitaciones declaradas
 
