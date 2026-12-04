@@ -7,6 +7,12 @@
   \set dbname foodstore_u5
 \endif
 
+-- Claves SOLO para tu entorno local: cambialas antes de ejecutar y no las
+-- commitees. Se pasan a CREATE ROLE con :'variable' (psql las cita solo).
+\set app_web_password 'cambiar-clave-web'
+\set admin_datos_password 'cambiar-clave-admin'
+\set auditor_ext_password 'cambiar-clave-auditor'
+
 -- 0. Limpieza idempotente (permite reejecutar el script) ----------------
 DO $$ BEGIN
   IF EXISTS (SELECT 1 FROM pg_namespace
@@ -77,9 +83,9 @@ CREATE ROLE rol_app_escritura NOLOGIN;
 CREATE ROLE rol_soporte       NOLOGIN;
 CREATE ROLE rol_reportes      NOLOGIN;
 CREATE ROLE rol_auditor       NOLOGIN;
-CREATE ROLE app_web    LOGIN PASSWORD 'CAMBIAR_CLAVE_WEB' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
-CREATE ROLE admin_datos LOGIN PASSWORD 'CAMBIAR_CLAVE_ADMIN' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
-CREATE ROLE auditor_ext LOGIN PASSWORD 'CAMBIAR_CLAVE_AUDITOR' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
+CREATE ROLE app_web    LOGIN PASSWORD :'app_web_password' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
+CREATE ROLE admin_datos LOGIN PASSWORD :'admin_datos_password' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
+CREATE ROLE auditor_ext LOGIN PASSWORD :'auditor_ext_password' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
 
 -- 3. Cerrar PUBLIC: sin GRANT explicito, ningun rol se conecta ni crea
 --    objetos en public (evita privilegios heredados por defecto). -----------

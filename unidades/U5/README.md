@@ -21,7 +21,7 @@ Trabajo práctico de Base de Datos II (Escudero / Naranjo). Este repo **no redef
 ## Puesta en marcha (PowerShell)
 
 ```powershell
-$env:PGPASSWORD = 'CAMBIAR_CLAVE_POSTGRES'   # clave del superusuario local; ajustar
+$env:PGPASSWORD = '<clave-del-postgres-local>'   # clave del superusuario local; ajustar
 $base = '..\U1\sql'
 
 # 1. Crear la base (borra si existe; WITH FORCE cierra conexiones)
@@ -56,7 +56,7 @@ psql -h localhost -U postgres -d postgres -c "ALTER SYSTEM SET log_statement='mo
 psql -h localhost -U postgres -d postgres -c "SELECT pg_reload_conf();"
 
 # Prueba (lectura de control + INSERT + UPDATE; el login fallido se hace desde shell)
-$env:PGPASSWORD = 'CAMBIAR_CLAVE_POSTGRES'
+$env:PGPASSWORD = '<clave-del-postgres-local>'
 psql -h localhost -U postgres -d foodstore_u5 -v ON_ERROR_STOP=1 -f .\sql\auditoria_test.sql
 $env:PGPASSWORD = 'clave_incorrecta'
 psql -h localhost -U app_web -d foodstore_u5 -c "SELECT 1;"   # FATAL esperado
@@ -111,7 +111,7 @@ El wrapper ejecuta `sql/simulacro_incidente.sql` (pasos 1-3) y `sql/simulacro_es
 
 ```powershell
 # Evidencia de permisos (Parte A)
-$env:PGPASSWORD = 'CAMBIAR_CLAVE_POSTGRES'
+$env:PGPASSWORD = '<clave-del-postgres-local>'
 psql -h localhost -U postgres -d foodstore_u5 -P pager=off -o .\docs\verificacion_permisos.txt -f .\sql\verificacion_permisos.sql
 
 # Salida cruda de la equivalencia (Parte D)
@@ -119,7 +119,7 @@ psql -h localhost -U postgres -d foodstore_u5 -P pager=off -o .\docs\verificacio
 
 # Alta de pedido por la vía canónica (debe funcionar y luego deshacerse).
 # Se usa una here-string para que PowerShell no se coma las comillas del JSON.
-$env:PGPASSWORD = 'CAMBIAR_CLAVE_WEB'
+$env:PGPASSWORD = '<clave-de-app_web>'
 @'
 BEGIN;
 CALL sp_crear_pedido(1,'EFECTIVO','[{"producto_id":1,"cantidad":1}]'::jsonb);
@@ -146,12 +146,12 @@ psql -h localhost -U postgres -d foodstore_u5 -c "SET ROLE rol_soporte; UPDATE u
 psql -h localhost -U postgres -d foodstore_u5 -c "SET ROLE rol_soporte; UPDATE usuario SET celular='2600000000' WHERE id=1; ROLLBACK;" # OK
 
 # Admin: sin DELETE/TRUNCATE (borrado lógico)
-$env:PGPASSWORD = 'CAMBIAR_CLAVE_ADMIN'
+$env:PGPASSWORD = '<clave-de-admin_datos>'
 psql -h localhost -U admin_datos -d foodstore_u5 -c "DELETE FROM categoria WHERE id=-1;"   # denegado
 psql -h localhost -U admin_datos -d foodstore_u5 -c "BEGIN; INSERT INTO categoria (nombre, descripcion) VALUES ('AdminTest','x'); ROLLBACK;" # OK
 ```
 
-Credenciales de laboratorio (definidas en `roles.sql`): `app_web / CAMBIAR_CLAVE_WEB`, `admin_datos / CAMBIAR_CLAVE_ADMIN`, `auditor_ext / CAMBIAR_CLAVE_AUDITOR`.
+Credenciales de laboratorio: definí tus propias claves en `roles.sql` (variables `app_web_password`, `admin_datos_password` y `auditor_ext_password`) y no las commitees.
 
 ## Evidencia
 

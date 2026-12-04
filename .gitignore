@@ -4,3 +4,10 @@ desktop.ini
 *.swp
 .env
 entrega/INFORME_TECNICO_U1-U8.html
+
+# Respaldos y artefactos locales (evitar filtrar datos)
+*.dump
+*.bak-*
+*.db-journal
+*.db-wal
+*.db-shm

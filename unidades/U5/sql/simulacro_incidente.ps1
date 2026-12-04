@@ -12,7 +12,10 @@
 # Despues, volver a log_statement='default' y recargar.
 # =====================================================================
 $ErrorActionPreference = 'Continue'
-$env:PGPASSWORD = 'CAMBIAR_CLAVE_WEB'
+$env:PGPASSWORD = $env:TPI_WEB_PASSWORD
+if (-not $env:PGPASSWORD) {
+    throw 'Definí TPI_WEB_PASSWORD con la clave del rol app_web antes de ejecutar.'
+}
 $env:PGAPPNAME  = 'U5_AUDIT_C'
 $db = 'foodstore_u5'
 $here = $PSScriptRoot
